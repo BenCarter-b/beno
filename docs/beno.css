@@ -1,0 +1,60 @@
+/* BENO's additions, in NEO's own colours */
+
+#beno-backup-btn {
+  background: none; border: 1px solid #3a3a3a; color: var(--muted);
+  border-radius: 6px; padding: 5px 12px; font-size: 12px; position: relative;
+}
+#beno-backup-btn:hover { color: var(--accent); border-color: var(--accent); }
+/* a small gold dot when the last backup is over a week old */
+#beno-backup-btn.beno-due { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, #3a3a3a); }
+#beno-backup-btn.beno-due::after {
+  content: ''; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+}
+
+.beno-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, .55);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.beno-sheet {
+  width: min(520px, 100%); max-height: 86vh; overflow-y: auto;
+  background: #1e1e1e; border: 1px solid #333; border-radius: 14px; padding: 22px 22px 18px;
+  color: #d6d2c6; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.beno-sheet h2 { font: 600 13px/1 -apple-system, sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.beno-sheet-title { font-weight: 600; margin-bottom: 6px; word-break: break-word; }
+.beno-facts { border-top: 1px solid #2a2a2a; margin-bottom: 14px; }
+.beno-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #2a2a2a; }
+.beno-facts span { color: var(--muted); white-space: nowrap; }
+.beno-facts b { font-weight: 500; text-align: right; }
+.beno-facts .beno-warn b { color: var(--accent); }
+.beno-soft { color: #9a968c; font-size: 13.5px; margin: 0 0 10px; }
+.beno-soft b { color: #d6d2c6; font-weight: 600; }
+.beno-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.beno-btn {
+  font: inherit; font-size: 14px; padding: 10px 16px; border-radius: 8px; min-height: 44px;
+  background: #262626; color: #d6d2c6; border: 1px solid #3a3a3a; cursor: pointer;
+}
+.beno-btn:disabled { opacity: .5; }
+.beno-gold { background: var(--accent); color: #191919; border-color: var(--accent); font-weight: 600; }
+.beno-status { min-height: 1.4em; margin-top: 12px; font-size: 13.5px; color: #9a968c; }
+.beno-status.beno-bad { color: #e08a7e; }
+
+#beno-tip {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9000;
+  width: min(560px, calc(100% - 32px)); padding: 14px 44px 14px 16px; border-radius: 12px;
+  background: #262420; border: 1px solid color-mix(in srgb, var(--accent) 45%, #333);
+  color: #d6d2c6; font: 14px/1.45 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+#beno-tip b { color: var(--accent); font-weight: 600; }
+#beno-tip button {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 16px;
+  background: none; border: none; color: var(--muted); font-size: 15px;
+}
+
+body.light .beno-sheet, body.paper .beno-sheet { background: #fbfaf8; border-color: #dcd7ce; color: #2b2926; }
+body.light .beno-facts, body.light .beno-facts > div,
+body.paper .beno-facts, body.paper .beno-facts > div { border-color: #ebe7e0; }
+body.light .beno-btn, body.paper .beno-btn { background: #f1eee8; color: #2b2926; border-color: #dcd7ce; }
+body.light .beno-gold, body.paper .beno-gold { background: var(--accent); color: #191919; border-color: var(--accent); }
+body.light .beno-soft b, body.paper .beno-soft b { color: #2b2926; }
