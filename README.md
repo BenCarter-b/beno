@@ -45,6 +45,7 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `tools/build.js` | Builds `docs/` from a NEO checkout. |
 | `tools/test-storage.js` | Runs NEO's own save/load code against the storage stand-in (20 checks, including a wipe-and-restore). |
 | `tools/test-preview.js` | Opens BENO in Chromium, makes a sample book and screenshots both preview views. |
+| `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |
 
 ## Updating to Hugh's latest NEO
 

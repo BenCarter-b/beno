@@ -311,6 +311,14 @@
           'var s = pp.findIndex(function (p) { return p.querySelector(".pg1:not([data-split-from])"); });' +
           'if (s >= 0) pp.forEach(function (p, i) { p.style.counterReset = "page " + (i >= s ? i - s + 1 : 0); p.style.counterIncrement = "none"; });' +
           'window.__neoPages = pp.length; }, function (e) { window.__neoPagedError = String(e && e.stack || e); });</script>', true);
+        // Two things that made a page's last line come out half empty and
+        // stretched wide, where a paragraph runs over onto the next page:
+        // the browser's own widows/orphans rule, which Paged.js lays out
+        // around but cuts a line short for; and "pretty" wrapping, which
+        // rewraps a paragraph's last lines once the page has been cut
+        // (Safari more than most). Both off: a page can now start or end on
+        // a paragraph's single line, which is the lesser blemish.
+        html = splice(html, '</head>', '<style>p { widows: 1 !important; orphans: 1 !important; } p.hy { text-wrap: wrap !important; }</style>', false);
         html = splice(html, '</head>', '<script>window.PagedConfig = { auto: false };</script><script>' + paged + '</script>', false);
         const d2 = await load(html);
         if (!pv || run !== pv.run) return;
@@ -354,9 +362,12 @@
       const st = d.createElement('style');
       st.textContent = `
 @media screen {
-  html { background: #3d3a36; zoom: var(--bpv-zoom, 1); }
-  body { margin: 0; }
-  .pagedjs_pages { display: flex; flex-wrap: wrap; align-items: flex-start; width: calc(var(--pagedjs-width) * 2); margin: 0 auto; padding: 28px 0 40px; row-gap: 28px; }
+  html { background: #3d3a36; }
+  html, body { margin: 0; overflow-x: hidden; }
+  /* scaled to the screen as a picture (transform), never re-laid out:
+     a zoom made Safari rewrap the lines Paged.js had already set */
+  .pagedjs_pages { display: flex; flex-wrap: wrap; align-items: flex-start; width: calc(var(--pagedjs-width) * 2); padding: 28px 0 40px; row-gap: 28px;
+    transform-origin: top left; transform: scale(var(--bpv-z, 1)); margin: 0 0 var(--bpv-mb, 0px) var(--bpv-ml, 0px) !important; }
   .pagedjs_page { margin: 0 !important; flex: none; background: ${paperName === 'white' ? '#ffffff' : '#fbf6ea'}; box-shadow: 0 3px 14px rgba(0, 0, 0, .45); }
   .pagedjs_first_page { margin-left: var(--pagedjs-width) !important; }
   .pagedjs_left_page { background-image: linear-gradient(to left, rgba(0, 0, 0, .10), rgba(0, 0, 0, 0) 22px); }
@@ -378,7 +389,12 @@
       const want = (layout === 'single' ? pw : pw * 2) + 32;
       const room = $('.bpv-stage').clientWidth;
       const z = Math.max(0.3, Math.min(1.6, room / want));
-      doc.documentElement.style.setProperty('--bpv-zoom', z.toFixed(3));
+      const r = doc.documentElement.style;
+      r.setProperty('--bpv-z', z.toFixed(4));
+      // the layout box keeps its full size under a transform: centre the
+      // scaled pages, and let the scroll end where they do
+      r.setProperty('--bpv-ml', Math.max(0, (room - pagesEl.offsetWidth * z) / 2).toFixed(1) + 'px');
+      r.setProperty('--bpv-mb', (pagesEl.offsetHeight * (z - 1)).toFixed(1) + 'px');
     }
 
     // the iPad's print sheet: Save to Files, or pinch out on the preview
