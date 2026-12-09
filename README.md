@@ -22,6 +22,16 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 - A backup unzips into an ordinary **NEO Library** folder, which desktop NEO on a Mac or PC can open directly (File → Library Folder…).
 - **Restore from a backup…** in the same sheet reads a BENO backup, or a NEO Library folder zipped on the Mac, and puts everything back.
 
+## Previewing before you export
+
+In a book, tap **⋯**, then **Preview** in the Export row (or press ⌘⇧E with a keyboard).
+
+- **Printed book:** your book set as real pages, with the design and layout engine desktop NEO uses for its paperbacks. It has a title page and copyright page, chapters opening on right-hand pages with a drop cap, running heads, page numbers and hyphenated, justified text. You can view facing-page spreads or one page at a time, and switch between the four standard trim sizes. **Save as PDF…** opens the iPad's print sheet for those pages.
+- **Ebook:** the EPUB BENO exports, shown on an e-reader-sized screen. Turn pages with a tap, a swipe or the arrow keys, and try the text size and Paper / Sepia / Night like a reader would.
+- Once a chapter has the cursor in it, **This chapter** previews just that chapter, which is quicker on a long book.
+
+The preview only reads your book; it never changes it.
+
 ## How it works
 
 NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BENO swaps the shell for a few small stand-ins and leaves Hugh's code untouched:
@@ -30,9 +40,11 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 |---|---|
 | `beno/beno-shim.js` | Stands in for Capacitor's Filesystem, Share, Keyboard and the iOS plugins. Files go to the browser's IndexedDB, laid out exactly like a desktop NEO Library. |
 | `beno/beno-ui.js` | The Backup / Restore sheet and the Home Screen tip. |
+| `beno/beno-preview.js` | The export preview: NEO's own paperback pages laid out with Paged.js, and its EPUB on a page-turning reader screen. |
 | `beno/sw.js` | The service worker: keeps a full offline copy of the app, and serves cover pictures out of the library. |
 | `tools/build.js` | Builds `docs/` from a NEO checkout. |
 | `tools/test-storage.js` | Runs NEO's own save/load code against the storage stand-in (20 checks, including a wipe-and-restore). |
+| `tools/test-preview.js` | Opens BENO in Chromium, makes a sample book and screenshots both preview views. |
 
 ## Updating to Hugh's latest NEO
 
@@ -47,4 +59,4 @@ The iPad picks up the new version in the background the next time BENO is opened
 
 ## Licence
 
-NEO is © Hugh Howey, MIT licence (see `LICENSE-NEO`). BENO's additions are under the same MIT licence. The bundled fonts keep their own licences (in `docs/fonts`), as do the English spellcheck dictionaries, which come from the open-source `dictionary-en` packages NEO uses.
+NEO is © Hugh Howey, MIT licence (see `LICENSE-NEO`). BENO's additions are under the same MIT licence. Paged.js (MIT) and the hyphen library and its English patterns (ISC and their own free licences) are in `docs/print`, with their licence files. The bundled fonts keep their own licences (in `docs/fonts`), as do the English spellcheck dictionaries, which come from the open-source `dictionary-en` packages NEO uses.

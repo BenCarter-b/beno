@@ -58,3 +58,52 @@ body.paper .beno-facts, body.paper .beno-facts > div { border-color: #ebe7e0; }
 body.light .beno-btn, body.paper .beno-btn { background: #f1eee8; color: #2b2926; border-color: #dcd7ce; }
 body.light .beno-gold, body.paper .beno-gold { background: var(--accent); color: #191919; border-color: var(--accent); }
 body.light .beno-soft b, body.paper .beno-soft b { color: #2b2926; }
+
+/* ============================ export preview ============================ */
+.beno-preview-btn { font-weight: 600; }
+#pocket-menu-sheet .beno-preview-btn { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, #3a3a3a); }
+
+#beno-pv {
+  position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column;
+  background: #2a2825; color: #d6d2c6;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+#beno-pv button { font: inherit; cursor: pointer; }
+.bpv-bar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid #3a3733; }
+.bpv-close { width: 40px; height: 40px; border-radius: 20px; border: 1px solid #45413c; background: #33302c; color: #d6d2c6; font-size: 16px; flex: none; }
+.bpv-tabs { display: flex; background: #1f1d1b; border-radius: 10px; padding: 3px; flex: none; }
+.bpv-tabs button { border: none; background: none; color: #a8a398; padding: 8px 14px; border-radius: 8px; min-height: 36px; }
+.bpv-tabs button[aria-selected="true"] { background: #3d3a35; color: #f1ece1; font-weight: 600; }
+.bpv-title { margin-left: auto; color: #8f8a80; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bpv-opts { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; border-bottom: 1px solid #3a3733; }
+.bpv-opts:empty { display: none; }
+.bpv-seg { display: inline-flex; border: 1px solid #45413c; border-radius: 8px; overflow: hidden; }
+.bpv-seg button { border: none; background: #302d29; color: #b9b3a7; padding: 7px 12px; min-height: 36px; border-left: 1px solid #45413c; }
+.bpv-seg button:first-child { border-left: none; }
+.bpv-seg button.on { background: color-mix(in srgb, var(--accent) 28%, #302d29); color: #f6efe0; }
+.bpv-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #3d3a36; }
+.bpv-scroll { width: 100%; height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; align-items: flex-start; justify-content: center; }
+.bpv-frame { border: 0; width: 100%; height: 100%; display: block; background: transparent; }
+.bpv-scroll.bpv-busy .bpv-frame { visibility: hidden; }
+.bpv-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: min(480px, 86%); text-align: center;
+  padding: 14px 18px; border-radius: 10px; background: rgba(25, 24, 22, .9); color: #d6d2c6; }
+.bpv-status[hidden], .bpv-status:empty { display: none; }
+.bpv-status.bpv-bad { color: #f0a597; }
+.bpv-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #3a3733; }
+.bpv-info { color: #a8a398; font-variant-numeric: tabular-nums; flex: 1; min-width: 160px; }
+.bpv-actions { display: flex; gap: 10px; }
+.bpv-btn { padding: 9px 16px; min-height: 42px; border-radius: 8px; border: 1px solid #45413c; background: #33302c; color: #e4dfd3; }
+.bpv-gold { background: var(--accent); border-color: var(--accent); color: #191919; font-weight: 600; }
+
+/* the e-reader */
+#beno-pv[data-view="ebook"] .bpv-scroll { align-items: center; overflow: hidden; }
+#beno-pv[data-view="ebook"] .bpv-frame { border-radius: 6px; box-shadow: 0 0 0 14px #121212, 0 0 0 15px #2d2d2d, 0 12px 40px rgba(0, 0, 0, .5); }
+.bpv-turn { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 74px; border-radius: 10px;
+  border: 1px solid #4a4640; background: rgba(40, 38, 35, .85); color: #d6d2c6; font-size: 30px; line-height: 1; }
+.bpv-prev { left: 10px; }
+.bpv-next { right: 10px; }
+@media (max-width: 700px) {
+  .bpv-title { display: none; }
+  .bpv-turn { width: 36px; }
+}

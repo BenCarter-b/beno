@@ -50,7 +50,14 @@ for (const code of Object.keys(labels)) {
 fs.writeFileSync(path.join(dict, 'languages.json'), JSON.stringify(labels) + '\n');
 
 // 3. BENO's additions
-for (const f of ['beno-shim.js', 'beno-ui.js', 'beno.css', 'manifest.webmanifest']) fs.copyFileSync(path.join(mine, f), path.join(out, f));
+for (const f of ['beno-shim.js', 'beno-ui.js', 'beno-preview.js', 'beno.css', 'manifest.webmanifest']) fs.copyFileSync(path.join(mine, f), path.join(out, f));
+// the export preview lays out pages with what desktop NEO's paperback uses:
+// Paged.js, and the hyphenation patterns for the English BENO spellchecks
+const print = path.join(neo, 'print');
+const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
+for (const f of ['paged.polyfill.js', 'LICENSE-pagedjs.txt', 'hyphen/hyphen.js', 'hyphen/LICENSE-hyphen', 'hyphen/patterns/en-gb.js', 'hyphen/patterns/en-us.js']) {
+  copy(path.join(print, f), path.join(out, 'print', f));
+}
 copyDir(path.join(mine, 'icons'), path.join(out, 'icons'));
 fs.copyFileSync(path.join(neo, 'LICENSE'), path.join(out, 'LICENSE-NEO.txt'));
 
@@ -72,7 +79,11 @@ swap('<title>NEO Pocket</title>', [
 ].join('\n'));
 swap('<link rel="stylesheet" href="pocket.css" />', '<link rel="stylesheet" href="pocket.css" />\n  <link rel="stylesheet" href="beno.css" />');
 swap('<script src="pocket-bridge.js"></script>', '<script src="beno-shim.js"></script>\n  <script src="pocket-bridge.js"></script>');
-swap('<script src="app.js"></script>', '<script src="app.js"></script>\n  <script src="beno-ui.js"></script>');
+// BENO's interface goes in after the last of NEO's own scripts (app.js
+// before NEO 2.0, app/startup.js since the window was split)
+const lastApp = ['<script src="app/startup.js"></script>', '<script src="app.js"></script>'].find((x) => html.includes(x));
+if (!lastApp) throw new Error('index.html changed shape: no app/startup.js or app.js');
+swap(lastApp, lastApp + '\n  <script src="beno-ui.js"></script>\n  <script src="beno-preview.js"></script>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
 // 4. the offline copy: every file, and a version that changes when any does
