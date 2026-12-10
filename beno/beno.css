@@ -107,3 +107,13 @@ body.light .beno-soft b, body.paper .beno-soft b { color: #2b2926; }
   .bpv-title { display: none; }
   .bpv-turn { width: 36px; }
 }
+
+/* ============================ editing additions ============================ */
+/* the bottom bar's Find button, dressed as NEO Pocket's ☰ and ⋯ */
+#beno-find {
+  background: none; border: none; color: #b9b4a8; padding: 0 10px; min-width: 44px; min-height: 40px;
+  display: inline-flex; align-items: center; margin-left: auto; cursor: pointer;
+}
+#beno-find + #pocket-more { margin-left: 0; }
+#beno-find:hover { color: var(--accent); }
+body.light #beno-find { color: #6a665e; }

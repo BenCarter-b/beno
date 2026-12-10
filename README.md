@@ -22,6 +22,11 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 - A backup unzips into an ordinary **NEO Library** folder, which desktop NEO on a Mac or PC can open directly (File → Library Folder…).
 - **Restore from a backup…** in the same sheet reads a BENO backup, or a NEO Library folder zipped on the Mac, and puts everything back.
 
+## Spelling, and Find & Replace
+
+- **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.
+- **Find & Replace:** tap the magnifier in the bottom bar, or press **⌘F**. Type to find (matches are highlighted and counted), and use **⌘G** / **⌘⇧G** or the arrows to step through them. Fill in *Replace with*, then **Replace** for one or **All** for every match. **Esc** closes it and puts the cursor back where you were.
+
 ## Previewing before you export
 
 In a book, tap **⋯**, then **Preview** in the Export row (or press ⌘⇧E with a keyboard).
@@ -40,11 +45,14 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 |---|---|
 | `beno/beno-shim.js` | Stands in for Capacitor's Filesystem, Share, Keyboard and the iOS plugins. Files go to the browser's IndexedDB, laid out exactly like a desktop NEO Library. |
 | `beno/beno-ui.js` | The Backup / Restore sheet and the Home Screen tip. |
+| `beno/beno-editing.js` | UK spelling by default and the Spelling row; Find & Replace from the bottom bar and ⌘F. |
+| `beno/beno-early.js` | Runs before the book opens, to let NEO's Pages view show (for the iPad version in progress). |
 | `beno/beno-preview.js` | The export preview: NEO's own paperback pages laid out with Paged.js, and its EPUB on a page-turning reader screen. |
 | `beno/sw.js` | The service worker: keeps a full offline copy of the app, and serves cover pictures out of the library. |
 | `tools/build.js` | Builds `docs/` from a NEO checkout. |
 | `tools/test-storage.js` | Runs NEO's own save/load code against the storage stand-in (20 checks, including a wipe-and-restore). |
 | `tools/test-preview.js` | Opens BENO in Chromium, makes a sample book and screenshots both preview views. |
+| `tools/test-editing.js` | Spelling (UK and US), Find & Replace and the Pages view, used in Chromium as a writer would. |
 | `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |
 
 ## Updating to Hugh's latest NEO
