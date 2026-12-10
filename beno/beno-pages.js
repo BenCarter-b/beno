@@ -85,7 +85,7 @@
       if (revealAfter) setTimeout(reveal, 60);
     } finally { fitting = false; }
     clearTimeout(numbersTimer);
-    numbersTimer = setTimeout(numbers, 120);
+    numbersTimer = setTimeout(() => settle(), 60);
   }
 
   // where the pages are, in pixels, measured from NEO's own --pg-* sizes
@@ -117,26 +117,62 @@
     };
   }
 
+  // Each chapter: as many pages wide as its text runs to (its own columns),
+  // with room on its first page for its heading. Returns the book's pages.
+  function layoutChapters(g) {
+    let total = 1; // the title page
+    const range = document.createRange();
+    for (const sec of document.querySelectorAll('#chapters .chapter')) {
+      const head = sec.querySelector(':scope > .chapter-head');
+      const headH = head && getComputedStyle(head).display !== 'none' ? head.getBoundingClientRect().height + 44 * activePageZoom() : 0;
+      const hv = headH.toFixed(1) + 'px';
+      if (sec.style.getPropertyValue('--bs-head') !== hv) sec.style.setProperty('--bs-head', hv);
+      const body = sec.querySelector(':scope > .chapter-body:not([hidden])');
+      let cols = 1;
+      if (body && body.firstChild) {
+        // the page each line starts on (a line's end can overhang its page
+        // by a pixel; its start never does)
+        const left = body.getBoundingClientRect().left;
+        let last = 0;
+        range.selectNodeContents(body);
+        for (const r of range.getClientRects()) if (r.width > 0) last = Math.max(last, Math.floor((r.left - left + 1) / g.step));
+        cols = last + 1;
+      }
+      const cv = String(cols);
+      if (sec.style.getPropertyValue('--bs-cols') !== cv) sec.style.setProperty('--bs-cols', cv);
+      total += cols;
+    }
+    return total;
+  }
+
+  // Lay the pages out again until they stop changing: a page count taken
+  // while the page size or the fonts are still settling comes out short
+  // (Safari, mostly), and a chapter too narrow for its text would leave
+  // pages outside its box. Re-checked a few times, briefly, then left.
+  const overflowing = () => [...document.querySelectorAll('#chapters .chapter > .chapter-body:not([hidden])')]
+    .some((b) => b.scrollWidth > b.clientWidth + 2);
+  let settleTimer = null;
+  function settle(tries = 10) {
+    clearTimeout(settleTimer);
+    const layer = $('#beno-pgnums');
+    const before = layer ? layer.dataset.pages : '';
+    numbers();
+    settleTimer = setTimeout(() => {
+      const now = $('#beno-pgnums');
+      if (tries > 0 && isOn() && (overflowing() || !now || now.dataset.pages !== before)) settle(tries - 1);
+    }, 120);
+  }
+
   // page numbers at the foot of each page, and room after the last one
   function clearNumbers() {
     const n = $('#beno-pgnums');
     if (n) n.remove();
-    const paper = $('#paper');
-    if (paper) paper.style.removeProperty('--bs-cols');
   }
   function numbers() {
     if (!isOn() || !manuscriptShowing()) { clearNumbers(); return; }
     const g = geometry();
     if (!g.step) return;
-    const box = g.sc.getBoundingClientRect();
-    let right = 0;
-    for (const el of document.querySelectorAll('#paper #title-page, #paper .chapter-body, #paper .chapter-head')) {
-      for (const r of el.getClientRects()) right = Math.max(right, r.right - box.left + g.sc.scrollLeft);
-    }
-    const count = Math.max(1, Math.ceil((right - g.x) / g.step - 0.02));
-    const paper = $('#paper');
-    const cols = String(count + 1);
-    if (paper && paper.style.getPropertyValue('--bs-cols') !== cols) paper.style.setProperty('--bs-cols', cols);
+    const count = layoutChapters(g);
     let layer = $('#beno-pgnums');
     if (!layer) {
       layer = document.createElement('div');
@@ -146,7 +182,7 @@
     }
     let html = '';
     for (let i = 0; i < count; i++) {
-      html += `<div class="beno-sheet" style="left:${(g.x + i * g.step).toFixed(1)}px;top:${g.y}px;width:${g.pgw.toFixed(1)}px;height:${g.pgh}px">` +
+      html += `<div class="beno-sheet" style="left:${(g.x + i * g.step).toFixed(1)}px;top:${g.y}px;width:${g.pgw.toFixed(1)}px;height:${g.pgh.toFixed(1)}px">` +
         (i ? `<span style="bottom:${Math.round(g.pgm / 2)}px">${i}</span>` : '') + '</div>';
     }
     // room after the last page, so it can come to where the first one sits
@@ -199,10 +235,15 @@
       new MutationObserver(() => {
         if (!isOn()) return;
         clearTimeout(t);
-        t = setTimeout(() => { numbers(); reveal(); }, 150);
+        t = setTimeout(() => { settle(4); reveal(); }, 150);
       }).observe(paper, { childList: true, characterData: true, subtree: true });
     }
   });
+  document.addEventListener('input', (e) => {
+    if (!isOn()) return;
+    const body = e.target && e.target.closest && e.target.closest('.chapter-body');
+    if (body && body.scrollWidth > body.clientWidth + 2) { settle(4); reveal(); }
+  }, true);
   let selT = null;
   document.addEventListener('selectionchange', () => {
     if (!isOn()) return;
@@ -210,6 +251,13 @@
     selT = setTimeout(reveal, 80);
   });
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (isOn()) later(false); });
+  // and a last look whenever the row is scrolled: nothing may sit outside its chapter
+  let scrollT = null;
+  document.addEventListener('scroll', (e) => {
+    if (!isOn() || !e.target || e.target.id !== 'paper-scroll') return;
+    clearTimeout(scrollT);
+    scrollT = setTimeout(() => { if (overflowing()) settle(4); }, 200);
+  }, true);
 
-  window.benoPages = { set, mode, fit, numbers, reveal };
+  window.benoPages = { set, mode, fit, numbers, settle, reveal };
 })();

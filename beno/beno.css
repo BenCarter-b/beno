@@ -126,33 +126,50 @@ body.paged.beno-strip #paper-scroll:has(> #paper:not([hidden]):not(.script)) {
   left: 0; transform: none; width: 100%; z-index: 0; /* (its own layer: the sheets sit behind the text) */
   overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
+/* The pages run in a row: the title page, then each chapter as a strip of
+   its own pages. Each chapter's text box is its own set of page-high
+   columns, and exactly as wide as them: on the iPad, taps once you're
+   typing only land inside the outline of the text box being edited, and a
+   box split across someone else's columns (the first way this was built)
+   has an outline Safari gets wrong. --bs-cols (per chapter): its pages. */
 body.paged.beno-strip #paper:not(.script) {
-  /* one column the width of a page's text, its height the page's less its
-     margins; the columns after it run on to the right, a page each */
-  /* as wide as all its pages (and one spare), so every page is inside its
-     box: Safari won't place a tapped cursor in columns that hang outside */
-  width: calc(var(--bs-cols, 1) * (var(--pg-w) - 2 * var(--pg-m)) + (var(--bs-cols, 1) - 1) * (var(--pg-gap) + 2 * var(--pg-m)));
-  max-width: none;
-  height: calc(var(--pg-h) - 2 * var(--pg-m));
-  margin: calc(var(--bs-y, 0px) + var(--pg-m)) 0 0 calc(var(--bs-x, 0px) + var(--pg-m)) !important;
+  display: flex; flex-direction: row; align-items: flex-start; gap: var(--pg-gap);
+  width: max-content; max-width: none; height: var(--pg-h);
+  margin: var(--bs-y, 0px) 0 0 var(--bs-x, 0px) !important;
   padding: 0; position: relative;
-  column-count: var(--bs-cols, 1); column-width: auto; column-fill: auto;
-  column-gap: calc(var(--pg-gap) + 2 * var(--pg-m));
-  column-wrap: nowrap; column-height: auto;
+  columns: auto; column-wrap: nowrap; column-height: auto;
   background: none; box-shadow: none;
 }
 body.paged.beno-strip #paper:not(.script) #title-page {
-  width: auto; height: calc(var(--pg-h) - 2 * var(--pg-m)); min-height: 0;
-  margin: 0; padding: 0; background: none; box-shadow: none; border: none; outline: none;
-  break-after: column;
+  flex: none; width: var(--pg-w); height: var(--pg-h); min-height: 0;
+  margin: 0; padding: var(--pg-m); background: none; box-shadow: none; border: none; outline: none;
 }
 body.paged.beno-strip #paper:not(.script) #chapters {
-  columns: auto; column-wrap: nowrap; column-height: auto; row-gap: normal; column-gap: normal;
+  display: flex; flex-direction: row; align-items: flex-start; gap: var(--pg-gap);
+  columns: auto; column-wrap: nowrap; column-height: auto; row-gap: normal;
 }
 body.paged.beno-strip #paper:not(.script) .chapter.sheet {
-  padding: 0; margin: 0; min-height: 0; background: none; box-shadow: none; border: none;
-  break-before: column;
+  flex: none; position: relative; box-sizing: border-box;
+  width: calc(var(--bs-cols, 1) * (var(--pg-w) + var(--pg-gap)) - var(--pg-gap));
+  height: var(--pg-h); min-height: 0; padding: var(--pg-m); margin: 0;
+  background: none; box-shadow: none; border: none; break-before: auto;
 }
+/* the heading sits at the top of the chapter's first page */
+body.paged.beno-strip #paper:not(.script) .chapter.sheet > .chapter-head {
+  position: absolute; left: var(--pg-m); top: var(--pg-m); width: calc(var(--pg-w) - 2 * var(--pg-m)); margin: 0;
+}
+body.paged.beno-strip #paper:not(.script) .chapter.sheet > .chapter-body {
+  height: 100%; min-height: 0; width: 100%;
+  /* columns given by width, never by count: WebKit doesn't make columns of
+     column-count: 1, and a one-page chapter's text would run off the
+     page's foot. (Half a pixel narrow, so rounding never loses one.) */
+  column-count: auto; column-width: calc(var(--pg-w) - 2 * var(--pg-m) - 0.5px); column-fill: auto;
+  column-gap: calc(var(--pg-gap) + 2 * var(--pg-m));
+  column-wrap: nowrap; column-height: auto;
+}
+/* room for the heading, on the first page only */
+body.paged.beno-strip #paper:not(.script) .chapter.sheet > .chapter-body > :first-child,
+body.paged.beno-strip #paper:not(.script) .chapter.sheet > .toc-list { margin-top: var(--bs-head, 0px); }
 /* the sheets of paper, behind the text, each with its number at the foot */
 #beno-pgnums { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: -1; pointer-events: none; }
 #beno-pgnums .beno-sheet { position: absolute; background: var(--paper); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }

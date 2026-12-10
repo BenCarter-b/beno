@@ -19,6 +19,7 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 
 - Your books are stored inside BENO on the iPad. **Deleting the BENO icon deletes the books inside it**, just as deleting any app does.
 - Tap **Backup** on the bookshelf to save your whole library as one `.zip` to the Files app, a USB stick, or AirDrop. A gold dot on the button means the last backup is over a week old.
+- The Backup sheet also shows which **BENO version** is running, so you can tell whether an update has arrived.
 - A backup unzips into an ordinary **NEO Library** folder, which desktop NEO on a Mac or PC can open directly (File → Library Folder…).
 - **Restore from a backup…** in the same sheet reads a BENO backup, or a NEO Library folder zipped on the Mac, and puts everything back.
 
@@ -39,7 +40,7 @@ BENO's **Paper** page (⋯ → Page → Paper) is a warm parchment (#ECE4D3) wit
 
 **⋯ → Pages → One** shows the book as pages while you write: the title page, then each chapter from a fresh page, each page with its margins and its number. Swipe sideways through them; as you type onto the next page, the row follows. **Two** fits two pages side by side, like an open book (best with the iPad on its side). **Off** goes back to the plain page at its old size.
 
-Desktop NEO's Pages view stacks pages down the screen using CSS `column-wrap`, which Safari doesn't support yet, so BENO runs the same pages sideways instead (plain multi-column layout, which Safari has always had). It's the same text either way: Pages only changes how it's shown.
+Desktop NEO's Pages view stacks pages down the screen using CSS `column-wrap`, which Safari doesn't support yet, so BENO runs the same pages sideways instead (plain multi-column layout, which Safari has always had). Each chapter is its own strip of pages, and its text box is exactly as wide as them: on the iPad, once you're typing, a tap only lands inside the outline of the text box being edited, so that outline has to be the real shape of the pages. It's the same text either way: Pages only changes how it's shown.
 
 ## Previewing before you export
 
@@ -68,6 +69,7 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `tools/test-storage.js` | Runs NEO's own save/load code against the storage stand-in (20 checks, including a wipe-and-restore). |
 | `tools/test-preview.js` | Opens BENO in Chromium, makes a sample book and screenshots both preview views. |
 | `tools/test-editing.js` | Spelling (UK and US), Find & Replace and the Pages view, used in Chromium as a writer would. |
+| `tools/webkit/` | The same Pages checks in WebKit (Safari's engine, via WebKitGTK's WebDriver): `taps.py one` taps six words across pages in turn and types at each. |
 | `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |
 
 ## Updating to Hugh's latest NEO

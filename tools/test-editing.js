@@ -178,12 +178,16 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   // every page's text inside #paper's own box: Safari only places a tapped
   // cursor reliably there (columns hanging outside it miss)
   const outside = await page.evaluate(() => {
-    const box = document.getElementById('paper').getBoundingClientRect();
-    let n = 0, total = 0;
-    for (const b of document.querySelectorAll('#chapters .chapter-body')) for (const r of b.getClientRects()) { total++; if (r.left < box.left - 1 || r.right > box.right + 1) n++; }
-    return { n, total, cols: getComputedStyle(document.getElementById('paper')).columnCount };
+    let n = 0, total = 0, chapters = 0; const bad = [];
+    for (const b of document.querySelectorAll('#chapters .chapter-body')) {
+      chapters++;
+      const box = b.getBoundingClientRect();
+      const r = document.createRange(); r.selectNodeContents(b);
+      for (const x of r.getClientRects()) { if (x.width < 6) continue; /* (a space hanging past a line's end) */ total++; if (x.left < box.left - 3 || x.left > box.right - 3 || x.top < box.top - 3 || x.bottom > box.bottom + 3) { n++; if (bad.length < 4) bad.push([Math.round(x.left - box.left), Math.round(x.right - box.left), Math.round(x.top - box.top), Math.round(x.bottom - box.top), Math.round(box.width), Math.round(box.height)]); } }
+    }
+    return { n, total, chapters, bad };
   });
-  check(outside.total > 3 && outside.n === 0, `every page's text is inside the page box (${outside.total} page pieces, ${outside.cols} columns, ${outside.n} outside)`);
+  check(outside.total > 20 && outside.n === 0, `each chapter's text box holds every line of its text (${outside.chapters} chapters, ${outside.total} lines, ${outside.n} outside${outside.n ? ' ' + JSON.stringify(outside.bad) : ''})`);
   // a tap on a word five pages in puts the cursor on that word
   const target = await page.evaluate(() => {
     const sc = document.getElementById('paper-scroll');

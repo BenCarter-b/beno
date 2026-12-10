@@ -98,6 +98,7 @@
         '<div><span>Files</span><b>' + count + '</b></div>' +
         '<div><span>Kept permanently</span><b>' + (persisted ? 'Yes' : standalone() ? 'Requested' : 'Only once BENO is on your Home Screen') + '</b></div>' +
         '<div class="' + (stale() && count ? 'beno-warn' : '') + '"><span>Last backup</span><b>' + esc(when(last)) + '</b></div>' +
+        '<div><span>BENO version</span><b class="beno-ver">…</b></div>' +
       '</div>' +
       '<p class="beno-soft">A backup is one .zip with all your books. Save it to Files (or AirDrop it to your Mac). ' +
       'Unzipped, it’s a normal NEO Library folder that desktop NEO opens too.</p>' +
@@ -107,6 +108,11 @@
       '<button class="beno-btn" data-a="close">Done</button></div>' +
       '<p class="beno-status" role="status"></p>'
     );
+    // which build is running (from the offline copy), to tell updates apart
+    fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => {
+      const el = w.querySelector('.beno-ver');
+      if (el) el.textContent = String(v.beno || '?') + ' · NEO ' + String(v.neoCommit || '?');
+    }).catch(() => { const el = w.querySelector('.beno-ver'); if (el) el.textContent = 'unknown'; });
     const status = w.querySelector('.beno-status');
     const say = (s, bad) => { status.textContent = s; status.classList.toggle('beno-bad', !!bad); };
     w.addEventListener('click', async (e) => {
