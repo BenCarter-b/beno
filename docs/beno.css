@@ -117,3 +117,44 @@ body.light .beno-soft b, body.paper .beno-soft b { color: #2b2926; }
 #beno-find + #pocket-more { margin-left: 0; }
 #beno-find:hover { color: var(--accent); }
 body.light #beno-find { color: #6a665e; }
+
+/* ======================= Pages view, the iPad way ======================= */
+/* (beno-pages.js) NEO's Pages view stacks its pages with CSS column-wrap,
+   which Safari doesn't have; here the same pages run sideways as a row.
+   --bs-x / --bs-y: where the first page sits; --bs-step: page + gap. */
+body.paged.beno-strip #paper-scroll:has(> #paper:not([hidden]):not(.script)) {
+  left: 0; transform: none; width: 100%; z-index: 0; /* (its own layer: the sheets sit behind the text) */
+  overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+body.paged.beno-strip #paper:not(.script) {
+  /* one column the width of a page's text, its height the page's less its
+     margins; the columns after it run on to the right, a page each */
+  width: calc(var(--pg-w) - 2 * var(--pg-m)); max-width: none;
+  height: calc(var(--pg-h) - 2 * var(--pg-m));
+  margin: calc(var(--bs-y, 0px) + var(--pg-m)) 0 0 calc(var(--bs-x, 0px) + var(--pg-m)) !important;
+  padding: 0; position: relative;
+  column-count: 1; column-width: auto; column-fill: auto;
+  column-gap: calc(var(--pg-gap) + 2 * var(--pg-m));
+  column-wrap: nowrap; column-height: auto;
+  background: none; box-shadow: none;
+}
+body.paged.beno-strip #paper:not(.script) #title-page {
+  width: auto; height: calc(var(--pg-h) - 2 * var(--pg-m)); min-height: 0;
+  margin: 0; padding: 0; background: none; box-shadow: none; border: none; outline: none;
+  break-after: column;
+}
+body.paged.beno-strip #paper:not(.script) #chapters {
+  columns: auto; column-wrap: nowrap; column-height: auto; row-gap: normal; column-gap: normal;
+}
+body.paged.beno-strip #paper:not(.script) .chapter.sheet {
+  padding: 0; margin: 0; min-height: 0; background: none; box-shadow: none; border: none;
+  break-before: column;
+}
+/* the sheets of paper, behind the text, each with its number at the foot */
+#beno-pgnums { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: -1; pointer-events: none; }
+#beno-pgnums .beno-sheet { position: absolute; background: var(--paper); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+#beno-pgnums .beno-sheet span {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font: 12px/1 var(--body-font, Georgia, serif); color: var(--ink); opacity: 0.45; font-variant-numeric: lining-nums;
+}
+#beno-pgnums i { position: absolute; width: 1px; height: 1px; }

@@ -27,6 +27,12 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 - **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.
 - **Find & Replace:** tap the magnifier in the bottom bar, or press **⌘F**. Type to find (matches are highlighted and counted), and use **⌘G** / **⌘⇧G** or the arrows to step through them. Fill in *Replace with*, then **Replace** for one or **All** for every match. **Esc** closes it and puts the cursor back where you were.
 
+## Pages while you write
+
+**⋯ → Pages → One** shows the book as pages while you write: the title page, then each chapter from a fresh page, each page with its margins and its number. Swipe sideways through them; as you type onto the next page, the row follows. **Two** fits two pages side by side, like an open book (best with the iPad on its side). **Off** goes back to the plain page at its old size.
+
+Desktop NEO's Pages view stacks pages down the screen using CSS `column-wrap`, which Safari doesn't support yet, so BENO runs the same pages sideways instead (plain multi-column layout, which Safari has always had). It's the same text either way: Pages only changes how it's shown.
+
 ## Previewing before you export
 
 In a book, tap **⋯**, then **Preview** in the Export row (or press ⌘⇧E with a keyboard).
@@ -46,7 +52,8 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `beno/beno-shim.js` | Stands in for Capacitor's Filesystem, Share, Keyboard and the iOS plugins. Files go to the browser's IndexedDB, laid out exactly like a desktop NEO Library. |
 | `beno/beno-ui.js` | The Backup / Restore sheet and the Home Screen tip. |
 | `beno/beno-editing.js` | UK spelling by default and the Spelling row; Find & Replace from the bottom bar and ⌘F. |
-| `beno/beno-early.js` | Runs before the book opens, to let NEO's Pages view show (for the iPad version in progress). |
+| `beno/beno-pages.js` | Pages while writing: NEO's Pages view laid out as a sideways row of pages that works in Safari. |
+| `beno/beno-early.js` | Runs before the book opens, to let NEO's Pages view show on the iPad. |
 | `beno/beno-preview.js` | The export preview: NEO's own paperback pages laid out with Paged.js, and its EPUB on a page-turning reader screen. |
 | `beno/sw.js` | The service worker: keeps a full offline copy of the app, and serves cover pictures out of the library. |
 | `tools/build.js` | Builds `docs/` from a NEO checkout. |

@@ -41,34 +41,11 @@
   }
 
   /* -------------------------------- pages -------------------------------- */
-  const pagesMode = () => {
-    try { return !pagedEnabled ? 'off' : twoPageEnabled ? 'two' : 'one'; } catch { return 'off'; }
-  };
+  // (beno-pages.js: the Safari-friendly row of pages)
+  const pagesMode = () => (window.benoPages ? window.benoPages.mode() : 'off');
   function setPages(mode) {
-    const l = lib();
-    if (!l || typeof togglePaged !== 'function') return;
     if (typeof isScript === 'function' && bookOpen() && isScript()) { say('A script has pages of its own.'); return; }
-    l.features = Object.assign({}, l.features, { pages: true });
-    const want = mode !== 'off';
-    if (pagedEnabled !== want) togglePaged(); // saves the library, keeps the place
-    if (!want) return;
-    const two = mode === 'two';
-    if (twoPageEnabled !== two) {
-      twoPageEnabled = two;
-      l.twoPageView = two;
-      writeLibrary(l);
-    }
-    // two pages side by side: the page zoom that fits them on this screen
-    if (two) {
-      const view = document.getElementById('editor-view');
-      const room = view && !view.hidden ? view.clientWidth * 0.94 - 24 : window.innerWidth * 0.94 - 24;
-      const fit = Math.floor((room / (2 * pageWidthPx() + PAGES_GAP)) * 20) / 20;
-      if (activePageZoom() > fit) {
-        if (fit < PAGES_ZOOM_MIN) { say('Two pages need a wider screen: turn the iPad on its side.'); }
-        else rememberZoom(pageZoomKey(), fit);
-      }
-    }
-    keepReadingPlace(() => { applyPageZoom(); applyPaged(); });
+    if (window.benoPages) window.benoPages.set(mode);
   }
 
   /* --------------------------------- find -------------------------------- */
@@ -121,7 +98,7 @@
     const spellRow = spellBtn && spellBtn.closest('.pm-row');
     if (!spellRow) return;
     const isBook = bookOpen() && !(typeof isScript === 'function' && isScript());
-    if (isBook && window.BENO_PAGES) {
+    if (isBook && window.benoPages) {
       const pages = row('beno-row beno-pages', 'Pages', 'pages', [['off', 'Off'], ['one', 'One'], ['two', 'Two']], pagesMode());
       spellRow.parentNode.insertBefore(pages, spellRow);
     }
