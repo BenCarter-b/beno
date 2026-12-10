@@ -39,7 +39,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     const m = await window.neo.readBookMeta(b.id); m.chapterOrder = ['ch-1', 'ch-2']; await window.neo.writeBookMeta(b.id, m);
     lib.shelves[0].bookIds.push(b.id); await window.neo.writeLibrary(lib);
     return b.id;
-  }, { c1: text(30), c2: text(24) });
+  }, { c1: text(3) + '<p class="poetry">The road, the reeds, the bell.</p>' + text(27), c2: text(24) });
   await page.reload();
   await page.waitForFunction(() => typeof openBook === 'function' && typeof library !== 'undefined' && library);
 
@@ -120,6 +120,41 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
 
+  console.log('Justify');
+  await page.click('#pocket-more');
+  await page.waitForTimeout(200);
+  check(!!(await page.$('.beno-justify-row')), 'the ⋯ sheet has a Justify row');
+  await page.click('.beno-justify-row [data-justify="on"]');
+  await page.evaluate(() => { const m = document.getElementById('pocket-menu'); if (m) m.hidden = true; });
+  await page.waitForTimeout(400);
+  const just = await page.evaluate(() => {
+    const ps = [...document.querySelectorAll('#chapters .chapter-body p')];
+    const prose = ps.find((p) => !p.classList.contains('poetry') && p.textContent.length > 300);
+    const poem = ps.find((p) => p.classList.contains('poetry'));
+    // every line but the last reaches the right edge
+    const r = document.createRange(); r.selectNodeContents(prose);
+    const rects = [...r.getClientRects()].filter((x) => x.width > 0);
+    const lines = new Map();
+    for (const x of rects) { const k = Math.round(x.top); lines.set(k, Math.max(lines.get(k) || 0, x.right)); }
+    const rights = [...lines.values()].slice(0, -1);
+    const edge = prose.getBoundingClientRect().right;
+    return { align: getComputedStyle(prose).textAlign, poem: poem && getComputedStyle(poem).textAlign, flush: rights.every((x) => edge - x < 2), lines: rights.length, lang: document.getElementById('chapters').lang };
+  });
+  check(just.align === 'justify', 'prose is justified');
+  check(just.flush && just.lines > 1, `its lines run to the right edge (${just.lines} lines checked)`);
+  check(just.poem && just.poem !== 'justify', 'poetry keeps its own setting (' + just.poem + ')');
+  check(just.lang === 'en-GB', 'hyphenation follows UK English');
+  await page.screenshot({ path: OUT + '/j1-justify.png' });
+  await page.evaluate(() => flushAllSaves());
+  await page.waitForTimeout(600);
+  check(!(await page.evaluate((i) => window.neo.readChapter(i, 'ch-1'), id)).includes('text-align'), 'the saved book is unchanged (no alignment written into it)');
+  await page.reload();
+  await page.waitForFunction(() => typeof openBook === 'function' && typeof library !== 'undefined' && library);
+  await page.evaluate((i) => openBook(i), id);
+  await page.waitForFunction(() => !document.getElementById('editor-view').hidden);
+  await page.waitForTimeout(500);
+  check(await page.evaluate(() => document.body.classList.contains('beno-justify')), 'it stays on after reopening');
+
   console.log('Pages');
   const zoomBefore = await page.evaluate(() => activePageZoom());
   await page.click('#pocket-more');
@@ -184,6 +219,9 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   check(Math.abs((await page.evaluate(() => activePageZoom())) - zoomBefore) < 0.01, 'Off: the page is its old size again');
   check(await page.evaluate(async () => !(await window.neo.readLibrary()).pagedView), '…and the library remembers Off');
   await page.screenshot({ path: OUT + '/p6-off.png' });
+  await page.evaluate(() => window.benoEditing.setJustify(false));
+  await page.waitForTimeout(300);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('#chapters .chapter-body p')).textAlign !== 'justify'), 'Justify Off: back to ragged right');
 
   check(!errors.length, errors.length ? 'page errors: ' + errors.join(' | ') : 'no page errors');
   console.log(failures ? `\n${failures} FAILED` : '\nAll passed.');

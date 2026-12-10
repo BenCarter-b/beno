@@ -158,3 +158,12 @@ body.paged.beno-strip #paper:not(.script) .chapter.sheet {
   font: 12px/1 var(--body-font, Georgia, serif); color: var(--ink); opacity: 0.45; font-variant-numeric: lining-nums;
 }
 #beno-pgnums i { position: absolute; width: 1px; height: 1px; }
+
+/* ============================== Justify ============================== */
+/* (⋯ → Justify) the prose justified and hyphenated, as in a printed book.
+   A paragraph given its own alignment, poetry, scene breaks and LitRPG
+   boxes keep theirs. Only how the page looks: nothing in the book changes. */
+body.beno-justify .chapter-body p:not(.poetry):not(.scene-break):not(.ghost):not(.litrpg):not([class*="sp-"]) {
+  text-align: justify; -webkit-hyphens: auto; hyphens: auto;
+  hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
+}

@@ -48,6 +48,26 @@
     if (window.benoPages) window.benoPages.set(mode);
   }
 
+  /* ------------------------------- justify ------------------------------- */
+  // A way of showing the page, like its theme: the prose set justified and
+  // hyphenated as it is in a printed book. The book itself is unchanged, so
+  // the exports are too (the printed book is justified already; ebook
+  // readers justify by their own settings). Per device.
+  const KEY_JUSTIFY = 'beno-justify';
+  const justifyOn = () => { try { return localStorage.getItem(KEY_JUSTIFY) === '1'; } catch { return false; } };
+  function applyJustify() {
+    document.body.classList.toggle('beno-justify', justifyOn());
+    // hyphenation follows the spelling chosen (UK English breaks words differently)
+    const ch = document.getElementById('chapters');
+    if (ch) ch.setAttribute('lang', spellingNow() || 'en-GB');
+  }
+  function setJustify(on) {
+    try { localStorage.setItem(KEY_JUSTIFY, on ? '1' : '0'); } catch { /* fine */ }
+    const go = () => applyJustify();
+    if (typeof keepReadingPlace === 'function') keepReadingPlace(go); else go();
+    if (window.benoPages) setTimeout(() => window.benoPages.fit(true), 50);
+  }
+
   /* --------------------------------- find -------------------------------- */
   function openFind() {
     if (!bookOpen()) { say(T('Open a book first')); return; }
@@ -101,6 +121,8 @@
     if (isBook && window.benoPages) {
       const pages = row('beno-row beno-pages', 'Pages', 'pages', [['off', 'Off'], ['one', 'One'], ['two', 'Two']], pagesMode());
       spellRow.parentNode.insertBefore(pages, spellRow);
+      const just = row('beno-row beno-justify-row', 'Justify', 'justify', [['off', 'Off'], ['on', 'On']], justifyOn() ? 'on' : 'off');
+      spellRow.parentNode.insertBefore(just, spellRow);
     }
     const spelling = row('beno-row beno-spelling', 'Spelling', 'spell', SPELLING, spellingNow() || 'en-GB');
     spellRow.parentNode.insertBefore(spelling, spellRow.nextSibling);
@@ -109,9 +131,10 @@
         e.stopPropagation();
         const seg = b.parentNode;
         if (b.dataset.pages) setPages(b.dataset.pages);
-        if (b.dataset.spell) await setSpelling(b.dataset.spell);
-        const now = b.dataset.pages ? pagesMode() : spellingNow();
-        for (const x of seg.children) x.classList.toggle('on', (x.dataset.pages || x.dataset.spell) === now);
+        if (b.dataset.spell) { await setSpelling(b.dataset.spell); applyJustify(); }
+        if (b.dataset.justify) setJustify(b.dataset.justify === 'on');
+        const now = b.dataset.pages ? pagesMode() : b.dataset.justify ? (justifyOn() ? 'on' : 'off') : spellingNow();
+        for (const x of seg.children) x.classList.toggle('on', (x.dataset.pages || x.dataset.spell || x.dataset.justify) === now);
       });
     }
   }
@@ -121,6 +144,7 @@
     const sheet = document.getElementById('pocket-menu-sheet');
     if (sheet) new MutationObserver(addRows).observe(sheet, { childList: true });
     defaultSpelling();
+    applyJustify();
   });
-  window.benoEditing = { setPages, setSpelling, openFind };
+  window.benoEditing = { setPages, setSpelling, openFind, setJustify };
 })();
