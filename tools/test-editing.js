@@ -164,7 +164,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   await page.evaluate(() => { const m = document.getElementById('pocket-menu'); if (m) m.hidden = true; });
   await page.waitForTimeout(900);
   check(await page.evaluate(() => document.body.classList.contains('paged')), 'One: the book shows as pages');
-  check(await page.evaluate(() => getComputedStyle(document.getElementById('paper')).columnCount === '1' && (getComputedStyle(document.getElementById('paper')).getPropertyValue('column-wrap') || 'nowrap') !== 'wrap'), 'laid out without column-wrap (what Safari lacks)');
+  check(await page.evaluate(() => (getComputedStyle(document.getElementById('paper')).getPropertyValue('column-wrap') || 'nowrap') !== 'wrap'), 'laid out without column-wrap (what Safari lacks)');
   const geo = async () => page.evaluate(() => {
     const sc = document.getElementById('paper-scroll');
     const n = document.getElementById('beno-pgnums');
@@ -175,6 +175,63 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   check(g.pages >= 6 && g.sw > g.cw * 2, 'the text runs on across pages, sideways: ' + JSON.stringify(g));
   check(g.sh <= g.ch + 2, 'a page fits the screen top to bottom (no scrolling up and down)');
   await page.screenshot({ path: OUT + '/p1-one.png' });
+  // every page's text inside #paper's own box: Safari only places a tapped
+  // cursor reliably there (columns hanging outside it miss)
+  const outside = await page.evaluate(() => {
+    const box = document.getElementById('paper').getBoundingClientRect();
+    let n = 0, total = 0;
+    for (const b of document.querySelectorAll('#chapters .chapter-body')) for (const r of b.getClientRects()) { total++; if (r.left < box.left - 1 || r.right > box.right + 1) n++; }
+    return { n, total, cols: getComputedStyle(document.getElementById('paper')).columnCount };
+  });
+  check(outside.total > 3 && outside.n === 0, `every page's text is inside the page box (${outside.total} page pieces, ${outside.cols} columns, ${outside.n} outside)`);
+  // a tap on a word five pages in puts the cursor on that word
+  const target = await page.evaluate(() => {
+    const sc = document.getElementById('paper-scroll');
+    const ps = [...document.querySelectorAll('#chapters .chapter-body p')];
+    const scBox = sc.getBoundingClientRect();
+    for (const p of ps) {
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let tn = walker.nextNode(); tn; tn = walker.nextNode()) {
+        const m = /\blantern\b/.exec(tn.data);
+        if (!m) continue;
+        const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + 6);
+        const rect = r.getBoundingClientRect();
+        if (rect.left - scBox.left + sc.scrollLeft > 4 * sc.clientWidth) {
+          sc.scrollLeft = rect.left - scBox.left + sc.scrollLeft - sc.clientWidth / 2;
+          return true;
+        }
+      }
+    }
+    return false;
+  });
+  await page.waitForTimeout(300);
+  const spot = await page.evaluate(() => {
+    const sc = document.getElementById('paper-scroll');
+    const scBox = sc.getBoundingClientRect();
+    for (const p of document.querySelectorAll('#chapters .chapter-body p')) {
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let tn = walker.nextNode(); tn; tn = walker.nextNode()) {
+        let m; const re = /\blantern\b/g;
+        while ((m = re.exec(tn.data))) {
+          const r = document.createRange(); r.setStart(tn, m.index + 2); r.setEnd(tn, m.index + 3);
+          const b = r.getBoundingClientRect();
+          if (b.left > scBox.left + 20 && b.right < scBox.right - 20) return { x: b.left + b.width / 2, y: b.top + b.height / 2, page: Math.round((b.left - scBox.left + sc.scrollLeft) / sc.clientWidth) };
+        }
+      }
+    }
+    return null;
+  });
+  if (target && spot) {
+    await page.touchscreen.tap(spot.x, spot.y);
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => { const s = getSelection(); return s.anchorNode && s.anchorNode.nodeType === 3 ? s.anchorNode.data.slice(Math.max(0, s.anchorOffset - 4), s.anchorOffset + 4) : null; });
+    check(at && at.includes('ant'), 'tapping a word several pages in puts the cursor on it (around: ' + JSON.stringify(at) + ')');
+    await page.keyboard.type('X');
+    await page.waitForTimeout(150);
+    const typed = await page.evaluate(() => { const s = getSelection(); return s.anchorNode && s.anchorNode.data.slice(Math.max(0, s.anchorOffset - 5), s.anchorOffset + 3); });
+    check(typed && /laXntern|lanXtern|laXn|lanX/.test(typed.replace(/[^A-Za-z]/g, '')), 'and typing goes in right there: ' + JSON.stringify(typed));
+    await page.keyboard.press('Backspace');
+  } else check(false, 'found a word to tap several pages in');
   // write onto a later page: the row follows the cursor
   await page.evaluate(() => { const ps = document.querySelectorAll('#chapters .chapter-body p'); const p = ps[ps.length - 1]; const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); const s = getSelection(); p.closest('[contenteditable]').focus(); s.removeAllRanges(); s.addRange(r); });
   await page.waitForTimeout(400);

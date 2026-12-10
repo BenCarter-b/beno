@@ -88,24 +88,42 @@
     numbersTimer = setTimeout(numbers, 120);
   }
 
-  // where the pages are, in pixels (NEO's --pg-* variables hold formulas,
-  // not lengths, so they're worked out here the same way)
+  // where the pages are, in pixels, measured from NEO's own --pg-* sizes
+  // (fractions kept: over a long book, rounding would drift the sheets off
+  // the text)
+  function cssLen(expr) {
+    let p = document.getElementById('beno-probe');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'beno-probe';
+      p.setAttribute('aria-hidden', 'true');
+      p.style.cssText = 'position:absolute;left:0;top:0;height:0;visibility:hidden;pointer-events:none';
+      document.body.appendChild(p);
+    }
+    p.style.width = expr;
+    return p.getBoundingClientRect().width;
+  }
   function geometry() {
     const sc = $('#paper-scroll');
     const cs = getComputedStyle(sc);
-    const z = activePageZoom();
-    const ratio = parseFloat(getComputedStyle(document.body).getPropertyValue('--pg-ratio')) || 1.4142;
-    const pgw = pageWidthPx() * z;
+    const pgw = cssLen('var(--pg-w)');
+    const pgm = cssLen('var(--pg-m)');
+    const gap = cssLen('var(--pg-gap)');
     return {
-      sc, pgw, pgh: Math.round(pgw * ratio), pgm: pgw * 0.12,
+      sc, pgw, pgh: cssLen('var(--pg-h)'), pgm, gap,
       x: parseFloat(cs.getPropertyValue('--bs-x')) || 0,
       y: parseFloat(cs.getPropertyValue('--bs-y')) || 0,
-      step: pgw + PAGES_GAP * z
+      step: pgw + gap
     };
   }
 
   // page numbers at the foot of each page, and room after the last one
-  function clearNumbers() { const n = $('#beno-pgnums'); if (n) n.remove(); }
+  function clearNumbers() {
+    const n = $('#beno-pgnums');
+    if (n) n.remove();
+    const paper = $('#paper');
+    if (paper) paper.style.removeProperty('--bs-cols');
+  }
   function numbers() {
     if (!isOn() || !manuscriptShowing()) { clearNumbers(); return; }
     const g = geometry();
@@ -116,6 +134,9 @@
       for (const r of el.getClientRects()) right = Math.max(right, r.right - box.left + g.sc.scrollLeft);
     }
     const count = Math.max(1, Math.ceil((right - g.x) / g.step - 0.02));
+    const paper = $('#paper');
+    const cols = String(count + 1);
+    if (paper && paper.style.getPropertyValue('--bs-cols') !== cols) paper.style.setProperty('--bs-cols', cols);
     let layer = $('#beno-pgnums');
     if (!layer) {
       layer = document.createElement('div');

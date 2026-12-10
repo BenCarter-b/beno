@@ -129,11 +129,14 @@ body.paged.beno-strip #paper-scroll:has(> #paper:not([hidden]):not(.script)) {
 body.paged.beno-strip #paper:not(.script) {
   /* one column the width of a page's text, its height the page's less its
      margins; the columns after it run on to the right, a page each */
-  width: calc(var(--pg-w) - 2 * var(--pg-m)); max-width: none;
+  /* as wide as all its pages (and one spare), so every page is inside its
+     box: Safari won't place a tapped cursor in columns that hang outside */
+  width: calc(var(--bs-cols, 1) * (var(--pg-w) - 2 * var(--pg-m)) + (var(--bs-cols, 1) - 1) * (var(--pg-gap) + 2 * var(--pg-m)));
+  max-width: none;
   height: calc(var(--pg-h) - 2 * var(--pg-m));
   margin: calc(var(--bs-y, 0px) + var(--pg-m)) 0 0 calc(var(--bs-x, 0px) + var(--pg-m)) !important;
   padding: 0; position: relative;
-  column-count: 1; column-width: auto; column-fill: auto;
+  column-count: var(--bs-cols, 1); column-width: auto; column-fill: auto;
   column-gap: calc(var(--pg-gap) + 2 * var(--pg-m));
   column-wrap: nowrap; column-height: auto;
   background: none; box-shadow: none;
