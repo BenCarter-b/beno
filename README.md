@@ -27,6 +27,10 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 - **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.
 - **Find & Replace:** tap the magnifier in the bottom bar, or press **⌘F**. Type to find (matches are highlighted and counted), and use **⌘G** / **⌘⇧G** or the arrows to step through them. Fill in *Replace with*, then **Replace** for one or **All** for every match. **Esc** closes it and puts the cursor back where you were.
 
+## A warmer Paper page
+
+BENO's **Paper** page (⋯ → Page → Paper) is a warm parchment (#ECE4D3) with soft dark-brown lettering (#3B342B), easier on the eyes over a long session than NEO's near-white page and near-black ink. Night and Light are as NEO has them.
+
 ## Justified text
 
 **⋯ → Justify → On** sets your prose justified and hyphenated as it would be in a printed book, so both edges of the text are straight. Poetry, scene breaks and any paragraph you've aligned on purpose keep their own setting. It only changes how the page looks while you write: nothing in the book changes, so Word and EPUB exports stay as they were. (The printed-book preview and its PDF are justified anyway, and e-readers justify by their own settings.) It's remembered on this iPad.

@@ -170,3 +170,21 @@ body.beno-justify .chapter-body p:not(.poetry):not(.scene-break):not(.ghost):not
   text-align: justify; -webkit-hyphens: auto; hyphens: auto;
   hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
 }
+
+/* ============================ Paper, warmer ============================ */
+/* (⋯ → Page → Paper) NEO's paper is near-white with near-black ink, hard
+   on the eyes over a long session. BENO's: a warm parchment, with the
+   lettering a warm dark brown, a touch softer. About 9.5 : 1 contrast,
+   still well past what's comfortable to read. Night and Light unchanged.
+   Everything drawn with NEO's --paper / --ink follows (the Pages view's
+   sheets, the notes page, focus mode's dimming). */
+body:not(.night):not(.light) {
+  --paper: #ece4d3;
+  --ink: #3b342b;
+}
+body:not(.night):not(.light) .chapter-head,
+body:not(.night):not(.light) #tp-subtitle { color: #6e6556; }
+body:not(.night):not(.light) #tp-author { color: #5c5447; }
+body:not(.night):not(.light) .sheet ::selection,
+body:not(.night):not(.light) #aux-paper ::selection { background: rgba(176, 132, 62, 0.28); }
+body:not(.night):not(.light) [contenteditable][data-ph]:empty::before { color: #a3998a; }
