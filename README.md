@@ -23,6 +23,10 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 - A backup unzips into an ordinary **NEO Library** folder, which desktop NEO on a Mac or PC can open directly (File → Library Folder…).
 - **Restore from a backup…** in the same sheet reads a BENO backup, or a NEO Library folder zipped on the Mac, and puts everything back.
 
+## Word count
+
+The bottom bar shows the **whole book's word count**. Tap it to switch to the current chapter's count, and tap again to switch back. Select some text and it counts just that. With the iPad on its side, the bar also shows **today's words** (tap for goals and sprints) and **where you are** (“chapter 3 of 12”). NEO Pocket hides these on a phone; an iPad has the room.
+
 ## Spelling, and Find & Replace
 
 - **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.

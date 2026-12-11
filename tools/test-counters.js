@@ -1,0 +1,36 @@
+const { chromium } = require('playwright-core');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('http://localhost:8123/beno/');
+  await page.waitForFunction(() => window.neo && window.benoEditing);
+  const P = 'The salt road ran north from the harbour, past the drowned church and the long wall that nobody remembered building.';
+  const id = await page.evaluate(async (P) => {
+    localStorage.setItem('beno-tip-hidden', '1');
+    const lib = await window.neo.readLibrary(); lib.firstRunDone = true; lib.authorName = 'Rowan Benjamin';
+    const bk = await window.neo.createBook({ title: 'The Salt Road', author: 'Rowan Benjamin' });
+    await window.neo.writeChapter(bk.id, 'ch-1', Array.from({ length: 40 }, () => '<p>' + P + '</p>').join(''));
+    await window.neo.writeChapter(bk.id, 'ch-2', Array.from({ length: 25 }, () => '<p>' + P + '</p>').join(''));
+    const m = await window.neo.readBookMeta(bk.id); m.chapterOrder = ['ch-1', 'ch-2']; await window.neo.writeBookMeta(bk.id, m);
+    lib.shelves[0].bookIds.push(bk.id); await window.neo.writeLibrary(lib); return bk.id;
+  }, P);
+  await page.reload(); await page.waitForFunction(() => typeof openBook === 'function' && typeof library !== 'undefined' && library);
+  await page.evaluate((i) => openBook(i), id); await page.waitForFunction(() => !document.getElementById('editor-view').hidden);
+  await page.click('#chapters .chapter-body p'); await page.waitForTimeout(800);
+  const read = () => page.evaluate(() => ['word-counter', 'goal-counter', 'pos-counter'].map((i) => { const e = document.getElementById(i); return [i, getComputedStyle(e).display !== 'none' && e.offsetWidth > 0, e.textContent]; }));
+  console.log('landscape:', JSON.stringify(await read()));
+  await page.screenshot({ path: '/home/claude/pvtest/shots/c1-landscape.png' });
+  await page.tap('#word-counter'); await page.waitForTimeout(300);
+  console.log('after a tap:', await page.textContent('#word-counter'));
+  await page.tap('#word-counter'); await page.waitForTimeout(300);
+  console.log('tap again:', await page.textContent('#word-counter'));
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(400);
+  console.log('portrait:', JSON.stringify(await read()));
+  const fits = await page.evaluate(() => { const bar = document.getElementById('bottombar'); return bar.scrollWidth <= bar.clientWidth + 1; });
+  console.log('portrait bar fits without overflowing:', fits);
+  await page.screenshot({ path: '/home/claude/pvtest/shots/c2-portrait.png' });
+  console.log(errors.length ? 'ERRORS ' + errors.join(' | ') : 'no page errors');
+  await b.close();
+})();

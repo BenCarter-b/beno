@@ -205,3 +205,18 @@ body:not(.night):not(.light) #tp-author { color: #5c5447; }
 body:not(.night):not(.light) .sheet ::selection,
 body:not(.night):not(.light) #aux-paper ::selection { background: rgba(176, 132, 62, 0.28); }
 body:not(.night):not(.light) [contenteditable][data-ph]:empty::before { color: #a3998a; }
+
+/* ============================== Counters ============================== */
+/* NEO Pocket hides the bottom bar's counters (a phone has no room). An
+   iPad has: the word count (tap: whole book ⇄ this chapter; select text to
+   count it) from 600px wide, and today's words and where you are in the
+   book too from 1000px (the iPad on its side). */
+@media (min-width: 600px) {
+  #bottombar #counters { display: flex !important; align-items: center; gap: 16px; margin-left: auto; white-space: nowrap; }
+  #bottombar #counters span { padding: 8px 2px; }
+  #bottombar #counters #goal-counter, #bottombar #counters #pos-counter, #bottombar #counters #zoom-control { display: none; }
+  #bottombar #counters + #beno-find, #bottombar #counters ~ #beno-find { margin-left: 8px; }
+}
+@media (min-width: 1000px) {
+  #bottombar #counters #goal-counter:not(:empty), #bottombar #counters #pos-counter:not(:empty) { display: inline; }
+}
