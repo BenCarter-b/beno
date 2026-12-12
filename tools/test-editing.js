@@ -32,8 +32,8 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   const id = await page.evaluate(async ({ c1, c2 }) => {
     localStorage.setItem('beno-tip-hidden', '1');
     const lib = await window.neo.readLibrary();
-    lib.firstRunDone = true; lib.authorName = 'Rowan Benjamin';
-    const b = await window.neo.createBook({ title: 'The Salt Road', author: 'Rowan Benjamin' });
+    lib.firstRunDone = true; lib.authorName = 'Ada Example';
+    const b = await window.neo.createBook({ title: 'The Salt Road', author: 'Ada Example' });
     await window.neo.writeChapter(b.id, 'ch-1', c1);
     await window.neo.writeChapter(b.id, 'ch-2', c2);
     const m = await window.neo.readBookMeta(b.id); m.chapterOrder = ['ch-1', 'ch-2']; await window.neo.writeBookMeta(b.id, m);

@@ -220,3 +220,20 @@ body:not(.night):not(.light) [contenteditable][data-ph]:empty::before { color: #
 @media (min-width: 1000px) {
   #bottombar #counters #goal-counter:not(:empty), #bottombar #counters #pos-counter:not(:empty) { display: inline; }
 }
+
+/* ---- Darlings: the paste box (beno-darlings.js) ---- */
+.beno-dar-add { margin-bottom: 26px; }
+.beno-dar-box {
+  min-height: 3.2em; padding: 12px 14px; border-radius: 6px; outline: none;
+  border: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--ink);
+  -webkit-user-select: text; user-select: text;
+}
+.beno-dar-box:focus { border-style: solid; border-color: var(--accent); }
+.beno-dar-box:empty::before { content: attr(data-ph); color: color-mix(in srgb, var(--ink) 40%, transparent); font-style: italic; pointer-events: none; }
+.beno-dar-box p { margin: 0 0 0.6em; }
+.beno-dar-bar { display: flex; justify-content: flex-end; margin-top: 8px; min-height: 30px; }
+.beno-dar-bar button {
+  background: var(--accent); color: #1c1c1c; border: none; border-radius: 15px;
+  font: 600 13px -apple-system, sans-serif; padding: 6px 18px;
+}

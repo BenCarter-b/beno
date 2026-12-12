@@ -27,6 +27,14 @@ A distraction-free writing app for the iPad: Hugh Howey's [NEO](https://github.c
 
 The bottom bar shows the **whole book's word count**. Tap it to switch to the current chapter's count, and tap again to switch back. Select some text and it counts just that. With the iPad on its side, the bar also shows **today's words** (tap for goals and sprints) and **where you are** (“chapter 3 of 12”). NEO Pocket hides these on a phone; an iPad has the room.
 
+## Darlings
+
+The **Darlings** tab keeps passages you've cut but can't bear to lose. On the iPad:
+
+- **Paste** a passage into the box at the top of the Darlings page and it's kept straight away (its italics and paragraphs too). Or **type** one and tap **Keep** (⌘↩).
+- **From the manuscript:** select a passage and press **⌘⇧D**. It leaves the chapter and goes to Darlings (⌘Z puts it back).
+- **Restore** puts a darling back where it was cut from. A pasted one has no spot to go back to, so its button says **Add to the book**: it goes in at the end of the chapter you were last writing in.
+
 ## Spelling, and Find & Replace
 
 - **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.

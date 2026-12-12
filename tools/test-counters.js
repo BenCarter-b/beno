@@ -9,8 +9,8 @@ const { chromium } = require('playwright-core');
   const P = 'The salt road ran north from the harbour, past the drowned church and the long wall that nobody remembered building.';
   const id = await page.evaluate(async (P) => {
     localStorage.setItem('beno-tip-hidden', '1');
-    const lib = await window.neo.readLibrary(); lib.firstRunDone = true; lib.authorName = 'Rowan Benjamin';
-    const bk = await window.neo.createBook({ title: 'The Salt Road', author: 'Rowan Benjamin' });
+    const lib = await window.neo.readLibrary(); lib.firstRunDone = true; lib.authorName = 'Ada Example';
+    const bk = await window.neo.createBook({ title: 'The Salt Road', author: 'Ada Example' });
     await window.neo.writeChapter(bk.id, 'ch-1', Array.from({ length: 40 }, () => '<p>' + P + '</p>').join(''));
     await window.neo.writeChapter(bk.id, 'ch-2', Array.from({ length: 25 }, () => '<p>' + P + '</p>').join(''));
     const m = await window.neo.readBookMeta(bk.id); m.chapterOrder = ['ch-1', 'ch-2']; await window.neo.writeBookMeta(bk.id, m);

@@ -36,8 +36,8 @@ def setup(d, url='http://localhost:8123/beno/'):
     assert wait(d, 'window.neo && window.benoEditing'), 'BENO did not load'
     bid = aw(d, '''
       localStorage.setItem('beno-tip-hidden', '1');
-      const lib = await window.neo.readLibrary(); lib.firstRunDone = true; lib.authorName = 'Rowan Benjamin';
-      const b = await window.neo.createBook({ title: 'The Salt Road', author: 'Rowan Benjamin' });
+      const lib = await window.neo.readLibrary(); lib.firstRunDone = true; lib.authorName = 'Ada Example';
+      const b = await window.neo.createBook({ title: 'The Salt Road', author: 'Ada Example' });
       await window.neo.writeChapter(b.id, 'ch-1', %s);
       await window.neo.writeChapter(b.id, 'ch-2', %s);
       const m = await window.neo.readBookMeta(b.id); m.chapterOrder = ['ch-1', 'ch-2']; await window.neo.writeBookMeta(b.id, m);
