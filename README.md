@@ -35,6 +35,23 @@ The **Darlings** tab keeps passages you've cut but can't bear to lose. On the iP
 - **From the manuscript:** select a passage and press **⌘⇧D**. It leaves the chapter and goes to Darlings (⌘Z puts it back).
 - **Restore** puts a darling back where it was cut from. A pasted one has no spot to go back to, so its button says **Add to the book**: it goes in at the end of the chapter you were last writing in.
 
+## Chapter headings
+
+Chapters are numbered for you: Chapter 1, Chapter 2… To call one something else, **tap its "Chapter 1" and type over it** (Return to finish). It then goes by that name, and the chapters after it count on without it. Clear a named chapter's heading altogether (or type "Chapter") and it's numbered again. A title after the number works as before: tap just right of the number.
+
+## Paragraph formats
+
+The **¶** button in the bottom bar sets the paragraph you're in, or every paragraph you've selected, as:
+
+- **Prose**: the ordinary paragraph.
+- **No indent**: prose without its first-line indent.
+- **Poetry**: lines set in from both margins, in italic (⌘⇧↩ starts one too).
+- **Letter**: a letter, a note, a document in the story. Set in from both margins, no indent, a little space around it.
+- **Script**: lines of a play or film. Set in, each line hanging, so the speaker's name stands out (type it as "MARA: Where were you?").
+- **Centred**: choose it again to undo.
+
+In a letter or a script, Return starts another line of it; Return on an empty line goes back to prose. They print that way in the preview and its PDF, and in Word, EPUB and HTML exports.
+
 ## Spelling, and Find & Replace
 
 - **Spelling:** BENO checks UK English unless you choose otherwise. Turn checking on with **⋯ → Spellcheck**, and pick **UK, US, Canada or Australia** in the **Spelling** row beneath it.
@@ -60,19 +77,25 @@ In a book, tap **⋯**, then **Preview** in the Export row (or press ⌘⇧E wit
 
 - **Printed book:** your book set as real pages, with the design and layout engine desktop NEO uses for its paperbacks. It has a title page and copyright page, chapters opening on right-hand pages with a drop cap, running heads, page numbers and hyphenated, justified text. You can view facing-page spreads or one page at a time, and switch between the four standard trim sizes. **Save as PDF…** opens the iPad's print sheet for those pages.
 - **Ebook:** the EPUB BENO exports, shown on an e-reader-sized screen. Turn pages with a tap, a swipe or the arrow keys, and try the text size and Paper / Sepia / Night like a reader would.
+- **Note at the end** is off: there's no "please leave a review" page. Turn it on to write your own note to the reader, headed "Thank You for Reading"; only your words go in.
+- An opening quotation mark beside the drop cap hangs in the margin, at a smaller size.
 - Once a chapter has the cursor in it, **This chapter** previews just that chapter, which is quicker on a long book.
 
 The preview only reads your book; it never changes it.
 
 ## How it works
 
-NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BENO swaps the shell for a few small stand-ins and leaves Hugh's code untouched:
+NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BENO swaps the shell for a few small stand-ins and leaves Hugh's code almost untouched. The one exception is `beno/patches.js`: a short, listed set of exact edits to NEO's export code so letters and scripts print. Each must be found exactly once, so if Hugh's code changes there the build stops and says where, rather than quietly breaking.
 
 | File | What it does |
 |---|---|
 | `beno/beno-shim.js` | Stands in for Capacitor's Filesystem, Share, Keyboard and the iOS plugins. Files go to the browser's IndexedDB, laid out exactly like a desktop NEO Library. |
 | `beno/beno-ui.js` | The Backup / Restore sheet and the Home Screen tip. |
 | `beno/beno-editing.js` | UK spelling by default and the Spelling row; Justify; Find & Replace from the bottom bar and ⌘F. |
+| `beno/beno-darlings.js` | Paste or type straight into Darlings. |
+| `beno/beno-headings.js` | Chapter headings you can retype ("Chapter 1" → a name of your own, and back). |
+| `beno/beno-paragraphs.js` | The ¶ menu: prose, no indent, poetry, letter, script, centred. |
+| `beno/patches.js` | The listed edits to NEO's export code, applied by the build. |
 | `beno/beno-pages.js` | Pages while writing: NEO's Pages view laid out as a sideways row of pages that works in Safari. |
 | `beno/beno-early.js` | Runs before the book opens, to let NEO's Pages view show on the iPad. |
 | `beno/beno-preview.js` | The export preview: NEO's own paperback pages laid out with Paged.js, and its EPUB on a page-turning reader screen. |
@@ -82,6 +105,8 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `tools/test-preview.js` | Opens BENO in Chromium, makes a sample book and screenshots both preview views. |
 | `tools/test-editing.js` | Spelling (UK and US), Find & Replace and the Pages view, used in Chromium as a writer would. |
 | `tools/webkit/` | The same Pages checks in WebKit (Safari's engine, via WebKitGTK's WebDriver): `taps.py one` taps six words across pages in turn and types at each. |
+| `tools/test-formats.js` | Chapter headings, paragraph formats in the editor and every export, the note at the end and the drop cap. |
+| `tools/test-darlings.js` | Pasting and typing into Darlings, and Add to the book. |
 | `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |
 
 ## Updating to Hugh's latest NEO
