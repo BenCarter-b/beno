@@ -183,7 +183,7 @@ body.paged.beno-strip #paper:not(.script) .chapter.sheet > .toc-list { margin-to
 /* (⋯ → Justify) the prose justified and hyphenated, as in a printed book.
    A paragraph given its own alignment, poetry, scene breaks and LitRPG
    boxes keep theirs. Only how the page looks: nothing in the book changes. */
-body.beno-justify .chapter-body p:not(.poetry):not(.scene-break):not(.ghost):not(.litrpg):not([class*="sp-"]) {
+body.beno-justify .chapter-body p:not(.poetry):not(.scene-break):not(.ghost):not(.litrpg):not(.script):not([class*="sp-"]) {
   text-align: justify; -webkit-hyphens: auto; hyphens: auto;
   hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
 }
@@ -237,3 +237,51 @@ body:not(.night):not(.light) [contenteditable][data-ph]:empty::before { color: #
   background: var(--accent); color: #1c1c1c; border: none; border-radius: 15px;
   font: 600 13px -apple-system, sans-serif; padding: 6px 18px;
 }
+
+/* the preview's "Note at the end" sheet (beno-preview.js) */
+.bpv-note { min-height: 38px; padding: 7px 14px; }
+.bpv-sheet { position: absolute; inset: 0; z-index: 5; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+.bpv-sheet-box { width: min(520px, 92%); background: #2a2825; border: 1px solid #45413c; border-radius: 12px; padding: 18px 20px; color: #e4dfd3; display: grid; gap: 12px; }
+.bpv-sheet-box h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.bpv-check { display: flex; gap: 10px; align-items: center; }
+.bpv-check input { width: 20px; height: 20px; }
+.bpv-note-text { font: 15px/1.5 Georgia, serif; padding: 10px 12px; border-radius: 8px; border: 1px solid #45413c; background: #1f1d1b; color: #ece6da; resize: vertical; }
+.bpv-note-text:disabled { opacity: .45; }
+.bpv-sheet-hint { margin: 0; color: #a8a398; font-size: 13px; }
+.bpv-sheet-end { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ===================== Paragraph formats (beno-paragraphs.js) ===================== */
+#beno-para {
+  background: none; border: none; color: #b9b4a8; padding: 0 10px; min-width: 44px; min-height: 40px;
+  display: inline-flex; align-items: center; justify-content: center; margin-left: auto; cursor: pointer;
+  font: 400 21px/1 Georgia, serif;
+}
+#beno-para + #beno-find { margin-left: 0; }
+#beno-para:hover { color: var(--accent); }
+body.light #beno-para { color: #6a665e; }
+@media (min-width: 600px) { #bottombar #counters ~ #beno-para { margin-left: 8px; } }
+#beno-para-menu {
+  position: fixed; z-index: 3000; min-width: 190px; padding: 6px; border-radius: 12px;
+  background: #2a2825; border: 1px solid #45413c; box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  display: grid; font: 15px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+#beno-para-menu button {
+  display: flex; align-items: center; gap: 6px; text-align: left; border: none; background: none; color: #e4dfd3;
+  padding: 10px 12px; min-height: 44px; border-radius: 8px; font: inherit; cursor: pointer;
+}
+#beno-para-menu button:hover, #beno-para-menu button:focus-visible { background: #3a3732; }
+#beno-para-menu button[aria-checked="true"] { color: var(--accent); }
+#beno-para-menu button:disabled { opacity: .4; }
+#beno-para-menu .bpm-tick { width: 18px; flex: none; }
+#beno-para-menu .bpm-hint { margin: 6px 10px 8px; color: #a8a398; font-size: 13px; max-width: 200px; }
+
+/* a letter and a script on the page, as they print (beno/patches.js) */
+.chapter-body p.letter { margin-left: 2.5em; margin-right: 2.5em; text-indent: 0 !important; }
+.chapter-body p.script { margin-left: 4.5em; margin-right: 2.5em; text-indent: -2em !important; text-align: left; }
+.chapter-body p.letter + p.letter, .chapter-body p.script + p.script { margin-top: 0.3em; }
+.chapter-body p:not(.letter) + p.letter, .chapter-body p:not(.script) + p.script,
+.chapter-body p.letter + p:not(.letter), .chapter-body p.script + p:not(.script) { margin-top: 0.9em; }
+
+/* a chapter's number can be edited (beno-headings.js) */
+.chapter-head .ch-num.beno-num { outline: none; user-select: text; -webkit-user-select: text; cursor: text; }
+.chapter-head .ch-num.beno-num:focus { text-transform: none; letter-spacing: 1px; border-bottom: 1px dashed currentColor; }

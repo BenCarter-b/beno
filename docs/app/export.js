@@ -35,6 +35,9 @@ function parasFromHtml(html, { blanks = false } = {}) {
     const litrpg = !sceneBreak && p.classList.contains('litrpg');
     const poetry = !litrpg && p.classList.contains('poetry');
     const flush = !poetry && !litrpg && p.classList.contains('flush');
+    // BENO: a letter or a script in the story
+    const letter = !poetry && !litrpg && p.classList.contains('letter');
+    const script = !poetry && !litrpg && !letter && p.classList.contains('script');
     const align = litrpg ? '' : (p.style && p.style.textAlign) || '';
     const runs = paraRuns(p.innerHTML, !litrpg).filter((r) => r.text || r.fn !== undefined);
     const inner = runs.map((r) => runHtml(litrpg && r.text ? { ...r, text: litrpgSpaces(r.text) } : r)).join('');
@@ -45,10 +48,12 @@ function parasFromHtml(html, { blanks = false } = {}) {
       poetry,
       flush,
       litrpg,
+      letter,
+      script,
       text: litrpg ? p.textContent.replace(/\s+$/, '') : p.innerText.trim(),
       runs,
       align,
-      html: `<p${litrpg ? ' class="litrpg"' : poetry ? ' class="poetry"' : flush ? ' class="flush"' : ''}${align ? ` style="text-align:${align}"` : ''}>${inner}</p>`
+      html: `<p${litrpg ? ' class="litrpg"' : poetry ? ' class="poetry"' : letter ? ' class="letter"' : script ? ' class="script"' : flush ? ' class="flush"' : ''}${align ? ` style="text-align:${align}"` : ''}>${inner}</p>`
     };
   });
   // an empty line inside a box is a blank line in it; at a box's edge, or
@@ -59,7 +64,7 @@ function parasFromHtml(html, { blanks = false } = {}) {
     if (!p.litrpg) {
       if (!blanks || p.runs.some((r) => r.fn !== undefined)) return false;
       p.blank = true;
-      p.poetry = p.flush = false;
+      p.poetry = p.flush = p.letter = p.script = false;
       p.align = '';
       p.html = '<p class="blank">&#160;</p>';
       return true;

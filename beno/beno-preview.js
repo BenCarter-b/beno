@@ -104,6 +104,31 @@
     });
   }
 
+  // The drop cap, set right in Safari. NEO's cap is "2.15 3": a little
+  // taller than two lines, sunk three, which Chrome (the Mac app) sets two
+  // lines deep but Safari sets a line lower, under a full first line. Safari
+  // takes "2.15 2" for the same cap. (Found by engine: Chrome knows the
+  // plain initial-letter, Safari only its -webkit- one.)
+  // And an opening quote mark: inside the cap it came out as big as the
+  // letter. It hangs in the margin instead, smaller, level with the cap's
+  // top; it's still the paragraph's own text, so copying and search find it.
+  const OPEN_QUOTE = /^((?:<(?:i|b|em|strong|span)\b[^>]*>)*)([“‘"'«„‚])/;
+  function setDropCap(html) {
+    let found = false;
+    html = html.replace(/(<p class="hy first"[^>]*>)([\s\S]*?)(<\/p>)/g, (m, open, inner, close) => {
+      const q = OPEN_QUOTE.exec(inner);
+      if (!q) return m;
+      found = true;
+      return open + q[1] + `<span class="beno-dq">${q[2]}</span>` + inner.slice(q[0].length) + close;
+    });
+    let css = '';
+    const safari = typeof CSS !== 'undefined' && CSS.supports && !CSS.supports('initial-letter', '2') && CSS.supports('-webkit-initial-letter', '2');
+    if (safari) css += 'p.first:not(.dialogue)::first-letter { -webkit-initial-letter: 2.15 2; }';
+    if (found) css += 'p.first { position: relative; } p.first .beno-dq { position: absolute; right: 100%; top: 0.05em; font-size: 1.9em; line-height: 1; margin-right: 0.04em; }' +
+      ' p.first.dialogue .beno-dq { position: static; font-size: inherit; margin: 0; }';
+    return css ? splice(html, '</head>', `<style>${css}</style>`, false) : html;
+  }
+
   // KDP's inside margin for a page count (main.js kdpGutter)
   const gutterFor = (pages) => (pages <= 150 ? 0.375 : pages <= 300 ? 0.5 : pages <= 500 ? 0.625 : pages <= 700 ? 0.75 : 0.875) + 0.25;
 
@@ -113,15 +138,17 @@
     try { author = (typeof currentAuthor === 'function' && currentAuthor()) || {}; } catch { /* none */ }
     const ap = author.print || {};
     const bp = (openBook() || {}).print || {};
-    const reviewDefault = T('If you enjoyed {title}, please consider leaving a review on Amazon or Goodreads. Even a line or two helps other readers find the book, and it means a great deal to me.', { title });
+    // BENO: no plea for reviews unless the writer turns one on and writes
+    // it (the "Note at the end" button); NEO's stock Amazon wording never
+    const words = String(ap.reviewText || '').split('{title}').join(title).trim();
     const alsoText = typeof ap.alsoByText === 'string' ? ap.alsoByText : '';
     return {
       trim,
       paper: bp.paper || 'cream',
       isbn: bp.isbn || '',
       fiction: bp.fiction !== false,
-      review: ap.review !== false,
-      reviewWords: ap.reviewText ? ap.reviewText.split('{title}').join(title) : reviewDefault,
+      review: ap.review === true && !!words,
+      reviewWords: words,
       links: { website: ap.website || '', newsletter: ap.newsletter || '', email: ap.email || '', social: ap.social || '' },
       alsoBy: alsoText ? alsoText.split('\n').map((x) => x.trim()).filter(Boolean) : []
     };
@@ -281,7 +308,8 @@
       $('.bpv-opts').innerHTML =
         seg('trim', trims().map((x) => [x.id, TRIM_SHORT[x.id] || x.label]), trim) +
         seg('layout', [['spread', 'Spreads'], ['single', 'Pages']], layout) +
-        (hasChapter ? seg('scope', [['book', 'Whole book'], ['chapter', 'This chapter']], scope) : '');
+        (hasChapter ? seg('scope', [['book', 'Whole book'], ['chapter', 'This chapter']], scope) : '') +
+        `<button class="bpv-btn bpv-note" data-act="note">Note at the end: ${noteOn() ? 'On' : 'Off'}</button>`;
       $('.bpv-actions').innerHTML =
         '<button class="bpv-btn" data-act="docx">Export Word</button>' +
         '<button class="bpv-btn bpv-gold" data-act="pdf">Save as PDF…</button>';
@@ -301,6 +329,7 @@
         const guess = Math.round(words / (tr.perPage || 290)) + d.sections.length * 1.5 + 8;
         const opts = paperbackOptions(trim, d.title);
         let html = buildPrintHtml(d, { ...opts, fonts: await exportFontFaces(d) });
+        html = setDropCap(html);
         html = await hyphenateHtml(html, d.language);
         html = html.replace(/__NEO_GUTTER__/g, gutterFor(Math.max(24, guess)).toFixed(3) + 'in');
         const paged = await pagedPolyfill();
@@ -355,6 +384,47 @@
       if (btn.dataset.layout) { layout = btn.dataset.layout; ls.set('beno-pv-layout', layout); setSeg('layout', layout); if (doc) { doc.documentElement.classList.toggle('bpv-single', layout === 'single'); fit(); } return; }
       if (btn.dataset.act === 'docx') { doExport('docx'); return; }
       if (btn.dataset.act === 'pdf') { savePdf(); return; }
+      if (btn.dataset.act === 'note') { noteSheet(); return; }
+    }
+
+    // A note to the reader on the last page: off unless she writes one
+    function author() { try { return (typeof currentAuthor === 'function' && currentAuthor()) || null; } catch { return null; } }
+    function noteOn() { const a = author(); const ap = (a && a.print) || {}; return ap.review === true && !!String(ap.reviewText || '').trim(); }
+    function noteSheet() {
+      const a = author();
+      if (!a) return;
+      const ap = a.print || {};
+      const old = pv.el.querySelector('.bpv-sheet');
+      if (old) old.remove();
+      const sh = document.createElement('div');
+      sh.className = 'bpv-sheet';
+      sh.innerHTML = `<div class="bpv-sheet-box" role="dialog" aria-label="Note at the end">
+          <h3>A note at the end of the book</h3>
+          <label class="bpv-check"><input type="checkbox" class="bpv-note-on"> Put a page after the story, headed “Thank You for Reading”</label>
+          <textarea class="bpv-note-text" rows="5" placeholder="Your own words to the reader. {title} stands for the book’s title."></textarea>
+          <p class="bpv-sheet-hint">Off, there’s no page at all. It’s only ever your words: nothing is added for you.</p>
+          <div class="bpv-sheet-end"><button class="bpv-btn" data-s="cancel">Cancel</button><button class="bpv-btn bpv-gold" data-s="done">Done</button></div>
+        </div>`;
+      const on = sh.querySelector('.bpv-note-on');
+      const text = sh.querySelector('.bpv-note-text');
+      on.checked = ap.review === true;
+      text.value = ap.reviewText || '';
+      text.disabled = !on.checked;
+      on.addEventListener('change', () => { text.disabled = !on.checked; if (on.checked) text.focus(); });
+      sh.addEventListener('keydown', (e) => e.stopPropagation(), true);
+      sh.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-s]');
+        if (!b && e.target !== sh) return;
+        if (!b || b.dataset.s === 'cancel') { sh.remove(); return; }
+        const words = text.value.replace(/\r/g, '').trim();
+        a.print = { ...ap, review: on.checked && !!words, reviewText: words };
+        sh.remove();
+        try { await writeLibrary(library); } catch { say('BENO couldn’t save that — try again'); return; }
+        const nb = pv.el.querySelector('.bpv-note');
+        if (nb) nb.textContent = `Note at the end: ${noteOn() ? 'On' : 'Off'}`;
+        render();
+      });
+      pv.el.appendChild(sh);
     }
 
     // the pages as a book on a desk: facing pages, the spine's shadow, paper

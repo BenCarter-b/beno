@@ -39,6 +39,16 @@ run('node scripts/pocket-www.js', neo);
 fs.rmSync(out, { recursive: true, force: true });
 copyDir(www, out);
 
+// 1b. BENO's few changes to NEO's own code (beno/patches.js): each piece
+// must be found exactly once, or the build stops
+for (const pt of require(path.join(mine, 'patches.js'))) {
+  const file = path.join(out, pt.file);
+  const text = fs.readFileSync(file, 'utf8');
+  const n = text.split(pt.find).length - 1;
+  if (n !== 1) throw new Error(`NEO changed shape: ${pt.file} has ${n} copies of ${JSON.stringify(pt.find.slice(0, 80))}…`);
+  fs.writeFileSync(file, text.replace(pt.find, () => pt.replace));
+}
+
 // 2. dictionaries
 const dict = path.join(out, 'dict');
 const labels = JSON.parse(fs.readFileSync(path.join(dict, 'languages.json'), 'utf8'));
@@ -50,7 +60,7 @@ for (const code of Object.keys(labels)) {
 fs.writeFileSync(path.join(dict, 'languages.json'), JSON.stringify(labels) + '\n');
 
 // 3. BENO's additions
-for (const f of ['beno-shim.js', 'beno-ui.js', 'beno-preview.js', 'beno-early.js', 'beno-editing.js', 'beno-pages.js', 'beno-darlings.js', 'beno.css', 'manifest.webmanifest']) fs.copyFileSync(path.join(mine, f), path.join(out, f));
+for (const f of ['beno-shim.js', 'beno-ui.js', 'beno-preview.js', 'beno-early.js', 'beno-editing.js', 'beno-pages.js', 'beno-darlings.js', 'beno-headings.js', 'beno-paragraphs.js', 'beno.css', 'manifest.webmanifest']) fs.copyFileSync(path.join(mine, f), path.join(out, f));
 // the export preview lays out pages with what desktop NEO's paperback uses:
 // Paged.js, and the hyphenation patterns for the English BENO spellchecks
 const print = path.join(neo, 'print');
@@ -83,7 +93,7 @@ swap('<script src="pocket-bridge.js"></script>', '<script src="beno-shim.js"></s
 // before NEO 2.0, app/startup.js since the window was split)
 const lastApp = ['<script src="app/startup.js"></script>', '<script src="app.js"></script>'].find((x) => html.includes(x));
 if (!lastApp) throw new Error('index.html changed shape: no app/startup.js or app.js');
-swap(lastApp, lastApp + '\n  <script src="beno-ui.js"></script>\n  <script src="beno-preview.js"></script>\n  <script src="beno-pages.js"></script>\n  <script src="beno-editing.js"></script>\n  <script src="beno-darlings.js"></script>');
+swap(lastApp, lastApp + '\n  <script src="beno-ui.js"></script>\n  <script src="beno-preview.js"></script>\n  <script src="beno-pages.js"></script>\n  <script src="beno-editing.js"></script>\n  <script src="beno-darlings.js"></script>\n  <script src="beno-headings.js"></script>\n  <script src="beno-paragraphs.js"></script>');
 // (straight after NEO's core.js, before the book opens: see beno-early.js)
 if (html.includes('<script src="app/core.js"></script>')) swap('<script src="app/core.js"></script>', '<script src="app/core.js"></script>\n  <script src="beno-early.js"></script>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
