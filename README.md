@@ -39,18 +39,17 @@ The **Darlings** tab keeps passages you've cut but can't bear to lose. On the iP
 
 Chapters are numbered for you: Chapter 1, Chapter 2… To call one something else, **tap its "Chapter 1" and type over it** (Return to finish). It then goes by that name, and the chapters after it count on without it. Clear a named chapter's heading altogether (or type "Chapter") and it's numbered again. A title after the number works as before: tap just right of the number.
 
-## Paragraph formats
+## Paragraph styles
 
-The **¶** button in the bottom bar sets the paragraph you're in, or every paragraph you've selected, as:
+The **¶ button** in the bottom bar names the style of the paragraph you're in. Tap it to change that paragraph, or all the ones selected: **Prose** ⌘⌥0, **No indent** ⌘⌥1, **Poetry** ⌘⌥2, **Letter** ⌘⌥3, **Script** ⌘⌥4 (type the speaker as "MARA: Where were you?"), **Centred** ⌘⌥5.
 
-- **Prose**: the ordinary paragraph.
-- **No indent**: prose without its first-line indent.
-- **Poetry**: lines set in from both margins, in italic (⌘⇧↩ starts one too).
-- **Letter**: a letter, a note, a document in the story. Set in from both margins, no indent, a little space around it.
-- **Script**: lines of a play or film. Set in, each line hanging, so the speaker's name stands out (type it as "MARA: Where were you?").
-- **Centred**: choose it again to undo.
+A style carries on: Return gives another line of it, and Return on an empty line goes back to prose. In a poem, the first empty line is a gap between stanzas; Return again leaves the poem.
 
-In a letter or a script, Return starts another line of it; Return on an empty line goes back to prose. They print that way in the preview and its PDF, and in Word, EPUB and HTML exports.
+**Change how styles look…**, at the foot of that menu, sets the lettering, size, inset and alignment of Poetry, Letter and Script. It's for all your books, on the page and in the preview, PDF, Word, EPUB and HTML.
+
+## If BENO closes by itself
+
+The Backup sheet then shows a **Closed unexpectedly** line: when, and what was open. It's kept on the iPad only and holds none of your writing.
 
 ## Spelling, and Find & Replace
 
@@ -94,7 +93,9 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `beno/beno-editing.js` | UK spelling by default and the Spelling row; Justify; Find & Replace from the bottom bar and ⌘F. |
 | `beno/beno-darlings.js` | Paste or type straight into Darlings. |
 | `beno/beno-headings.js` | Chapter headings you can retype ("Chapter 1" → a name of your own, and back). |
-| `beno/beno-paragraphs.js` | The ¶ menu: prose, no indent, poetry, letter, script, centred. |
+| `beno/beno-paragraphs.js` | Paragraph styles: the ¶ menu, how each style looks, and Return inside one. |
+| `beno/beno-spell.js` | Spellcheck on by itself, for every chapter on screen, leaving the word being typed alone. |
+| `beno/beno-health.js` | Notes when BENO was closed by the iPad rather than by you. |
 | `beno/patches.js` | The listed edits to NEO's export code, applied by the build. |
 | `beno/beno-pages.js` | Pages while writing: NEO's Pages view laid out as a sideways row of pages that works in Safari. |
 | `beno/beno-early.js` | Runs before the book opens, to let NEO's Pages view show on the iPad. |
@@ -106,6 +107,7 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `tools/test-editing.js` | Spelling (UK and US), Find & Replace and the Pages view, used in Chromium as a writer would. |
 | `tools/webkit/` | The same Pages checks in WebKit (Safari's engine, via WebKitGTK's WebDriver): `taps.py one` taps six words across pages in turn and types at each. |
 | `tools/test-formats.js` | Chapter headings, paragraph formats in the editor and every export, the note at the end and the drop cap. |
+| `tools/test-styles.js` | Styles carrying on, how they look and print, spellcheck, a dropped storage connection, the crash note. |
 | `tools/test-darlings.js` | Pasting and typing into Darlings, and Add to the book. |
 | `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |
 

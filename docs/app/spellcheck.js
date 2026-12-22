@@ -107,7 +107,7 @@ function capitalSlips(el) {
   const out = [];
   if (typeof el.matches !== 'function' || !el.matches('.chapter-body')) return out;
   const english = /^en\b/.test(writingLanguage());
-  for (const p of el.querySelectorAll('p:not(.poetry):not(.litrpg):not(.scene-break)')) {
+  for (const p of el.querySelectorAll('p:not(.poetry):not(.script):not(.litrpg):not(.scene-break)')) {
     // the paragraph's text, and which node holds each stretch of it
     const segs = [];
     let text = '';

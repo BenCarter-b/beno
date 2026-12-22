@@ -86,7 +86,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   await sel(1, 2);
   await page.tap('#beno-para');
   await page.waitForSelector('#beno-para-menu');
-  check((await page.$$eval('#beno-para-menu button', (o) => o.map((b) => b.textContent.replace('✓', '').trim()))).join(', ') === 'Prose, No indent, Poetry, Letter, Script, Centred', 'the menu offers Prose, No indent, Poetry, Letter, Script, Centred');
+  check((await page.$$eval('#beno-para-menu button', (o) => o.filter((b) => b.dataset.kind).map((b) => b.querySelector('.bpm-name').textContent))).join(', ') === 'Prose, No indent, Poetry, Letter, Script, Centred', 'the menu offers Prose, No indent, Poetry, Letter, Script, Centred');
   await page.screenshot({ path: OUT + '/f2-menu.png' });
   await page.locator('#beno-para-menu button', { hasText: 'Letter' }).tap();
   await page.waitForTimeout(300);
@@ -142,7 +142,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   console.log('Note at the end, and the drop cap, in the preview');
   await page.evaluate(() => { localStorage.setItem('beno-pv-layout', JSON.stringify('single')); benoPreview.open('print'); });
   await page.waitForFunction(() => /pages/.test((document.querySelector('.bpv-info') || {}).textContent || ''), null, { timeout: 120000 });
-  const frameText = () => page.evaluate(() => document.querySelector('.bpv-frame').contentDocument.body.innerText.replace(/\u00ad/g, '').replace(/\s+/g, ' '));
+  const frameText = () => page.evaluate(() => document.querySelector('.bpv-frame').contentDocument.querySelector('.pagedjs_pages').textContent.replace(/\u00ad/g, '').replace(/\s+/g, ' '));
   let text = await frameText();
   check(!/Amazon|Goodreads|Thank You for Reading/i.test(text), 'no plea for reviews at the back');
   check(/Note at the end: Off/.test(await page.textContent('.bpv-note')), 'the button says the note is off');

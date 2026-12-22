@@ -131,10 +131,14 @@
       let cols = 1;
       if (body && body.firstChild) {
         // the page each line starts on (a line's end can overhang its page
-        // by a pixel; its start never does)
+        // by a pixel; its start never does). Only the last paragraph with
+        // words need be looked at: measuring every line of a novel after
+        // every pause in the typing was slow, and hard on the iPad's memory
         const left = body.getBoundingClientRect().left;
         let last = 0;
-        range.selectNodeContents(body);
+        let end = body.lastElementChild;
+        while (end && !end.textContent.trim()) end = end.previousElementSibling;
+        range.selectNodeContents(end || body);
         for (const r of range.getClientRects()) if (r.width > 0) last = Math.max(last, Math.floor((r.left - left + 1) / g.step));
         cols = last + 1;
       }
@@ -180,6 +184,10 @@
       layer.setAttribute('aria-hidden', 'true');
       g.sc.appendChild(layer);
     }
+    // nothing moved: the sheets are where they should be
+    const sig = [count, g.x, g.y, g.step, g.pgw, g.pgh, g.pgm, g.sc.clientWidth].join(' ');
+    if (layer.dataset.sig === sig) return;
+    layer.dataset.sig = sig;
     let html = '';
     for (let i = 0; i < count; i++) {
       html += `<div class="beno-sheet" style="left:${(g.x + i * g.step).toFixed(1)}px;top:${g.y}px;width:${g.pgw.toFixed(1)}px;height:${g.pgh.toFixed(1)}px">` +

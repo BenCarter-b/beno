@@ -29,6 +29,9 @@
       req.onsuccess = () => {
         const d = req.result;
         d.onversionchange = () => { try { d.close(); } catch { /* fine */ } dbp = null; };
+        // iPadOS can drop the database while BENO is in the background; the
+        // next read or save opens it afresh instead of failing until a restart
+        d.onclose = () => { dbp = null; };
         resolve(d);
       };
       req.onerror = () => { dbp = null; reject(req.error); };
@@ -37,8 +40,19 @@
   }
 
   // run fn(store) inside one transaction; resolves when it has committed
+  // (once more, on a fresh connection, if the old one turns out to be dead)
+  const lostConnection = (err) => !!err && (err.name === 'InvalidStateError' || (err.name !== 'QuotaExceededError' && /connection|server lost|closing/i.test(String(err.message || ''))));
   async function tx(mode, fn) {
     const d = await db();
+    try { return await runTx(d, mode, fn); } catch (err) {
+      if (!lostConnection(err)) throw err;
+      console.warn('BENO: storage connection lost, reopening', err);
+      try { d.close(); } catch { /* gone */ }
+      dbp = null;
+      return runTx(await db(), mode, fn);
+    }
+  }
+  function runTx(d, mode, fn) {
     return new Promise((resolve, reject) => {
       let t;
       try { t = d.transaction(STORE, mode, { durability: 'strict' }); } catch { t = d.transaction(STORE, mode); }
@@ -53,6 +67,30 @@
   const req = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
   const getRec = (store, path) => req(store.get(path));
   const children = (store, dir) => req(store.getAll(IDBKeyRange.bound(dir + '/', dir + '/￿')));
+
+  // The names directly inside a folder, from the keys alone: what's in the
+  // files is never read. (Listing used to load everything below the folder,
+  // every snapshot and picture of it, which on a big library is a lot of
+  // memory for a list of names.)
+  function namesIn(store, dir) {
+    return new Promise((resolve, reject) => {
+      const from = dir ? dir + '/' : '';
+      const range = dir ? IDBKeyRange.bound(from, from + '\uffff') : null;
+      const seen = new Map(); // name → is it certainly a folder?
+      const r = store.openKeyCursor(range);
+      r.onerror = () => reject(r.error);
+      r.onsuccess = () => {
+        const c = r.result;
+        if (!c) { resolve(seen); return; }
+        const rest = String(c.key).slice(from.length);
+        const cut = rest.indexOf('/');
+        if (cut < 0) { if (!seen.has(rest)) seen.set(rest, false); c.continue(); return; }
+        const name = rest.slice(0, cut);
+        seen.set(name, true);
+        c.continue(from + name + '0'); // ('0' is the character after '/': past all of it)
+      };
+    });
+  }
 
   /* ------------------------- path handling --------------------------- */
   // Capacitor speaks in { path, directory } or file:// URLs
@@ -146,9 +184,9 @@
       await tx('readwrite', async (s) => {
         const r = await getRec(s, path);
         if (!r) throw notFound(path);
-        const kids = await children(s, path);
-        if (kids.length && !o.recursive) throw new Error('Folder is not empty: ' + path);
-        for (const k of kids) s.delete(k.path);
+        const inside = IDBKeyRange.bound(path + '/', path + '/\uffff');
+        if (!o.recursive && await req(s.count(inside))) throw new Error('Folder is not empty: ' + path);
+        s.delete(inside);
         s.delete(path);
       });
     },
@@ -159,12 +197,20 @@
           const r = await getRec(s, path);
           if (!r || r.type !== 'directory') throw notFound(path);
         }
-        const kids = path ? await children(s, path) : await req(s.getAll());
-        const depth = path ? path.split('/').length + 1 : 1;
-        return {
-          files: kids.filter((k) => k.path.split('/').length === depth)
-            .map((k) => ({ name: nameOf(k.path), type: k.type, size: k.size || 0, mtime: k.mtime || 0, ctime: k.mtime || 0, uri: toUri(k.path) }))
-        };
+        // a book's chapters are listed with their dates and sizes (NEO tells
+        // by them what changed); anywhere else the names and kinds will do
+        const dated = /\/chapters$/.test(path);
+        const files = [];
+        for (const [name, folder] of await namesIn(s, path)) {
+          const full = path ? path + '/' + name : name;
+          let k = null;
+          if (dated || (!folder && !/\.[A-Za-z0-9]{1,8}$/.test(name))) k = await getRec(s, full);
+          files.push({
+            name, type: k ? k.type : folder ? 'directory' : 'file',
+            size: (k && k.size) || 0, mtime: (k && k.mtime) || 0, ctime: (k && k.mtime) || 0, uri: toUri(full)
+          });
+        }
+        return { files };
       });
     },
     async stat(o) {
@@ -225,8 +271,9 @@
       });
     },
     async count() {
-      const recs = await tx('readonly', (s) => children(s, LIB));
-      return recs.filter((r) => r.type === 'file').length;
+      // (from the keys: a file is a name with an extension)
+      const keys = await tx('readonly', (s) => req(s.getAllKeys(IDBKeyRange.bound(LIB + '/', LIB + '/\uffff'))));
+      return keys.filter((k) => /\.[A-Za-z0-9]{1,8}$/.test(k)).length;
     }
   };
   window.benoStore = benoStore;

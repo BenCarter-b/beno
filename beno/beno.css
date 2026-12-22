@@ -252,14 +252,19 @@ body:not(.night):not(.light) [contenteditable][data-ph]:empty::before { color: #
 
 /* ===================== Paragraph formats (beno-paragraphs.js) ===================== */
 #beno-para {
-  background: none; border: none; color: #b9b4a8; padding: 0 10px; min-width: 44px; min-height: 40px;
-  display: inline-flex; align-items: center; justify-content: center; margin-left: auto; cursor: pointer;
-  font: 400 21px/1 Georgia, serif;
+  background: none; border: 1px solid #3a3a3a; border-radius: 8px; color: #b9b4a8; padding: 0 12px; min-width: 44px; height: 38px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-left: auto; cursor: pointer; white-space: nowrap;
+  font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
 }
+#beno-para[hidden] { display: none; }
+#beno-para .bp-mark { font: 17px/1 Georgia, serif; opacity: .8; }
+#beno-para .bp-name { min-width: 58px; text-align: left; }
 #beno-para + #beno-find { margin-left: 0; }
-#beno-para:hover { color: var(--accent); }
-body.light #beno-para { color: #6a665e; }
+#beno-para:hover, #beno-para[aria-expanded="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, #3a3a3a); }
+body.light #beno-para { color: #6a665e; border-color: #d5d0c6; }
 @media (min-width: 600px) { #bottombar #counters ~ #beno-para { margin-left: 8px; } }
+@media (max-width: 900px) { #beno-para .bp-name { min-width: 0; } }
+@media (max-width: 700px) { #beno-para .bp-name { display: none; } #beno-para { border: none; } }
 #beno-para-menu {
   position: fixed; z-index: 3000; min-width: 190px; padding: 6px; border-radius: 12px;
   background: #2a2825; border: 1px solid #45413c; box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
@@ -272,6 +277,15 @@ body.light #beno-para { color: #6a665e; }
 #beno-para-menu button:hover, #beno-para-menu button:focus-visible { background: #3a3732; }
 #beno-para-menu button[aria-checked="true"] { color: var(--accent); }
 #beno-para-menu button:disabled { opacity: .4; }
+#beno-para-menu .bpm-name { flex: 1; }
+#beno-para-menu .bpm-prose, #beno-para-menu .bpm-flush, #beno-para-menu .bpm-letter { font-family: Georgia, serif; }
+#beno-para-menu .bpm-poetry { font-family: Georgia, serif; font-style: italic; padding-left: 14px; }
+#beno-para-menu .bpm-letter { padding-left: 14px; }
+#beno-para-menu .bpm-script { font-family: Georgia, serif; font-variant-caps: all-small-caps; letter-spacing: 1px; padding-left: 14px; }
+#beno-para-menu .bpm-center { font-family: Georgia, serif; padding-left: 28px; }
+#beno-para-menu kbd { font: 12px -apple-system, sans-serif; color: #8f8a80; margin-left: 18px; }
+@media (hover: none) and (max-width: 700px) { #beno-para-menu kbd { display: none; } }
+#beno-para-menu .bpm-sep { height: 1px; background: #45413c; margin: 5px 8px; }
 #beno-para-menu .bpm-tick { width: 18px; flex: none; }
 #beno-para-menu .bpm-hint { margin: 6px 10px 8px; color: #a8a398; font-size: 13px; max-width: 200px; }
 
@@ -285,3 +299,66 @@ body.light #beno-para { color: #6a665e; }
 /* a chapter's number can be edited (beno-headings.js) */
 .chapter-head .ch-num.beno-num { outline: none; user-select: text; -webkit-user-select: text; cursor: text; }
 .chapter-head .ch-num.beno-num:focus { text-transform: none; letter-spacing: 1px; border-bottom: 1px dashed currentColor; }
+
+/* ================= How styles look (beno-paragraphs.js) ================= */
+.beno-looks .pm-label { flex: 1; }
+.beno-looks .pm-seg button, .bl-kinds button { min-height: 40px; }
+.beno-looks .pm-row { border-color: color-mix(in srgb, currentColor 14%, transparent); }
+.bl-kinds { display: flex; margin-bottom: 14px; }
+.bl-kinds button { flex: 1; }
+.bl-sample {
+  background: var(--paper); color: var(--ink); border-radius: 8px; padding: 18px 22px; margin-bottom: 8px;
+  font: 16px/1.6 var(--body-font, Georgia, serif); min-height: 190px;
+}
+.bl-sample p { margin: 0; text-indent: 1.6em; }
+.bl-sample p:first-child { text-indent: 0; }
+.bl-sample p.poetry, .bl-sample p.letter { margin: 0 2.5em; text-indent: 0; }
+.bl-sample p.script { margin: 0 2.5em 0 4em; text-indent: -1.5em; }
+.bl-sample p:not([class]) + p[class], .bl-sample p[class] + p:not([class]) { margin-top: 0.7em; }
+
+/* ============================ The ⋯ sheet ============================ */
+.pm-row.beno-row { margin-top: 0; flex-wrap: nowrap; }
+.beno-cap {
+  margin: 20px 0 2px; font: 600 11px -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent);
+}
+#pocket-menu-sheet > .beno-cap:first-child { margin-top: 0; }
+
+/* ============================== The feel ============================== */
+/* a finger's worth of room on the suggestions, and the suggestions first */
+.spell-menu { padding: 6px; border-radius: 12px; min-width: 210px; }
+.spell-menu button { padding: 10px 14px; min-height: 44px; font-size: 16px; border-radius: 8px; }
+.spell-menu .sm-sep + button { font-family: -apple-system, sans-serif; font-size: 14px; color: #a8a398; }
+/* underlined, not shaded: a page of invented names shouldn't look like a
+   page of mistakes */
+::highlight(neo-spell) { background-color: transparent; text-decoration-color: rgba(207, 92, 86, .85); text-decoration-thickness: 1px; }
+
+/* things arrive and answer a touch softly */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes beno-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes beno-fade { from { opacity: 0; } }
+  #beno-para-menu, .spell-menu, #pocket-menu:not([hidden]) #pocket-menu-sheet, .beno-sheet { animation: beno-rise .16s ease-out; }
+  .beno-sheet-backdrop, #pocket-menu:not([hidden]), #beno-pv { animation: beno-fade .16s ease-out; }
+  .beno-looks { animation: none; }
+  #bottombar button, #tabs .tab, .beno-btn, .pm-seg button { transition: color .15s, background-color .15s, border-color .15s, opacity .15s; }
+}
+#bottombar button:active, .beno-btn:active, .pm-seg button:active, #beno-para-menu button:active { opacity: .6; }
+/* no grey flash and no double-tap zoom on the controls */
+#bottombar *, .pm-seg button, .beno-btn, #beno-para-menu button, .spell-menu button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* the shelf lines up: the name, the shelf's name and the books on one edge */
+@media (min-width: 700px) {
+  #bookshelf-view { padding: 34px 48px 60px; }
+  #shelf-header h1 { margin-left: 0; }
+}
+@media (min-width: 700px) { .shelf-label { margin-left: 0; padding-left: 0; } }
+.beno-looks .pm-seg button { white-space: nowrap; padding-left: 11px; padding-right: 11px; }
+/* the iPad upright: every tab stays on the bar */
+@media (min-width: 600px) and (max-width: 1000px) {
+  #bottombar { gap: 2px; padding-left: 8px; padding-right: 8px; }
+  #tabs { gap: 0; }
+  #tabs .tab { padding-left: 11px; padding-right: 11px; margin-left: 0; }
+  #beno-para { padding: 0 9px; }
+  #beno-find, #pocket-more { padding: 0 6px; }
+  #bottombar #counters { gap: 8px; }
+}
+@media (min-width: 700px) { .shelf-grip { position: absolute; left: -22px; } .shelf { position: relative; } }

@@ -64,6 +64,13 @@ function parasFromHtml(html, { blanks = false } = {}) {
     if (!p.litrpg) {
       if (!blanks || p.runs.some((r) => r.fn !== undefined)) return false;
       p.blank = true;
+      {
+        let a = i - 1;
+        while (a >= 0 && !has(paras[a])) a--;
+        let b = i + 1;
+        while (b < paras.length && !has(paras[b])) b++;
+        p.stanza = !!(p.poetry && paras[a] && paras[a].poetry && paras[b] && paras[b].poetry);
+      }
       p.poetry = p.flush = p.letter = p.script = false;
       p.align = '';
       p.html = '<p class="blank">&#160;</p>';

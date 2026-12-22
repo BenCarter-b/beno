@@ -47,6 +47,34 @@ module.exports = [
     replace: '      p.poetry = p.flush = p.letter = p.script = false;\n'
   },
 
+  // ---- a gap between a poem's stanzas is part of the poem, not a break
+  // between a poem and some prose with room added both sides ----
+  {
+    file: 'app/export.js',
+    find: '      p.blank = true;\n',
+    replace: '      p.blank = true;\n' +
+      '      {\n' +
+      '        let a = i - 1;\n' +
+      '        while (a >= 0 && !has(paras[a])) a--;\n' +
+      '        let b = i + 1;\n' +
+      '        while (b < paras.length && !has(paras[b])) b++;\n' +
+      '        p.stanza = !!(p.poetry && paras[a] && paras[a].poetry && paras[b] && paras[b].poetry);\n' +
+      '      }\n'
+  },
+  {
+    file: 'app/print.js',
+    times: 3,
+    find: `if (p.blank) return '<p class="blank">&#160;</p>';`,
+    replace: `if (p.blank) return p.stanza ? '<p class="blank poetry">&#160;</p>' : '<p class="blank">&#160;</p>';`
+  },
+
+  // ---- spelling: a script's lines keep their own capitals, as poetry does ----
+  {
+    file: 'app/spellcheck.js',
+    find: "'p:not(.poetry):not(.litrpg):not(.scene-break)'",
+    replace: "'p:not(.poetry):not(.script):not(.litrpg):not(.scene-break)'"
+  },
+
   // ---- the printed book (the preview, its PDF) ----
   {
     file: 'app/print.js',
@@ -58,14 +86,14 @@ module.exports = [
   {
     file: 'app/print.js',
     find: 'p.poetry + p.poetry { margin-top: 0; }\n${litrpgCss(',
-    replace: 'p.poetry + p.poetry { margin-top: 0; }' + KINDS_CSS_PRINT + '\n${litrpgCss('
+    replace: 'p.poetry + p.poetry { margin-top: 0; }' + KINDS_CSS_PRINT + '${benoKindsCss("", 1.5)}${litrpgCss('
   },
 
   // ---- the HTML export (its paragraphs keep their class) ----
   {
     file: 'app/print.js',
     find: '  .chapter p.flush { text-indent: 0 !important; }\n',
-    replace: '  .chapter p.flush { text-indent: 0 !important; }' + under('.chapter', KINDS_CSS_PRINT) + '\n'
+    replace: '  .chapter p.flush { text-indent: 0 !important; }' + under('.chapter', KINDS_CSS_PRINT) + '${benoKindsCss(".chapter ", 2)}'
   },
 
   // ---- Word ----
@@ -77,16 +105,16 @@ module.exports = [
   {
     file: 'app/print.js',
     find: "      else if (p.poetry) body.push(docxP(paraRuns(p.html), { style: 'Poetry', align: p.align === 'center' || p.align === 'right' ? p.align : '' }));\n",
-    replace: "      else if (p.poetry) body.push(docxP(paraRuns(p.html), { style: 'Poetry', align: p.align === 'center' || p.align === 'right' ? p.align : '' }));\n" +
+    replace: "      else if (p.poetry) body.push(docxP(paraRuns(p.html), { style: 'Poetry', ...benoKindWord('poetry'), align: p.align === 'center' || p.align === 'right' ? p.align : benoKindWord('poetry').align || '' }));\n" +
       "      else if (p.letter || p.script) {\n" +
       "        const prev = ch.paras[i - 1];\n" +
       "        const next = ch.paras[i + 1];\n" +
       "        const same = (q) => q && !!q.letter === !!p.letter && !!q.script === !!p.script;\n" +
       "        body.push(docxP(paraRuns(p.html), {\n" +
       "          style: 'BodyTextNoIndent',\n" +
-      "          ind: p.letter ? '<w:ind w:left=\"720\" w:right=\"720\"/>' : '<w:ind w:left=\"1440\" w:right=\"720\" w:hanging=\"720\"/>',\n" +
+      "          ...benoKindWord(p.letter ? 'letter' : 'script'),\n" +
       "          spaceBefore: same(prev) ? 60 : 200, spaceAfter: same(next) ? 0 : 200,\n" +
-      "          align: p.align === 'center' || p.align === 'right' ? p.align : p.script ? 'left' : ''\n" +
+      "          align: p.align === 'center' || p.align === 'right' ? p.align : benoKindWord(p.letter ? 'letter' : 'script').align || (p.script ? 'left' : '')\n" +
       "        }));\n" +
       "      }\n"
   },
@@ -100,6 +128,6 @@ module.exports = [
   {
     file: 'app/print.js',
     find: 'p.poetry { text-indent: 0; margin: 0 2em; }\n',
-    replace: 'p.poetry { text-indent: 0; margin: 0 2em; }' + KINDS_CSS_PRINT + '\n'
+    replace: 'p.poetry { text-indent: 0; margin: 0 2em; }' + KINDS_CSS_PRINT + '${benoKindsCss("", 1.75)}'
   }
 ];

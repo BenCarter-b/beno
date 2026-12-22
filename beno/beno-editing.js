@@ -33,12 +33,7 @@
     if (typeof changeSpellLanguage !== 'function') return;
     await changeSpellLanguage(code);
   }
-  // a library that never chose a language gets UK English, once
-  function defaultSpelling() {
-    const l = lib();
-    if (!l || !Array.isArray(l.shelves)) { setTimeout(defaultSpelling, 400); return; }
-    if (!l.spellLanguage) setSpelling('en-GB').catch((err) => console.warn('BENO spelling', err));
-  }
+  // (a library that never chose gets UK English: beno-spell.js)
 
   /* -------------------------------- pages -------------------------------- */
   // (beno-pages.js: the Safari-friendly row of pages)
@@ -118,14 +113,22 @@
     const spellRow = spellBtn && spellBtn.closest('.pm-row');
     if (!spellRow) return;
     const isBook = bookOpen() && !(typeof isScript === 'function' && isScript());
+    const rowOf = (re) => { const b = [...sheet.querySelectorAll('button[data-msg]')].find((x) => re.test(x.dataset.msg)); return b && b.closest('.pm-row'); };
+    const put = (el, before) => { if (el && before) before.parentNode.insertBefore(el, before); };
+    const typewriter = rowOf(/"type":"typewriter"/) || spellRow;
     if (isBook && window.benoPages) {
-      const pages = row('beno-row beno-pages', 'Pages', 'pages', [['off', 'Off'], ['one', 'One'], ['two', 'Two']], pagesMode());
-      spellRow.parentNode.insertBefore(pages, spellRow);
-      const just = row('beno-row beno-justify-row', 'Justify', 'justify', [['off', 'Off'], ['on', 'On']], justifyOn() ? 'on' : 'off');
-      spellRow.parentNode.insertBefore(just, spellRow);
+      put(row('beno-row beno-pages', 'Pages', 'pages', [['off', 'Off'], ['one', 'One'], ['two', 'Two']], pagesMode()), typewriter);
+      put(row('beno-row beno-justify-row', 'Justify', 'justify', [['off', 'Off'], ['on', 'On']], justifyOn() ? 'on' : 'off'), typewriter);
     }
-    const spelling = row('beno-row beno-spelling', 'Spelling', 'spell', SPELLING, spellingNow() || 'en-GB');
-    spellRow.parentNode.insertBefore(spelling, spellRow.nextSibling);
+    spellRow.parentNode.insertBefore(row('beno-row beno-spelling', 'Dictionary', 'spell', SPELLING, spellingNow() || 'en-GB'), spellRow.nextSibling);
+    // the paragraph styles have their own button now
+    for (const re of [/"type":"flush"/, /"type":"poetry"/]) { const r = rowOf(re); if (r) r.remove(); }
+    // the long list in short sections
+    const cap = (text, before) => { if (!before) return; const c = document.createElement('p'); c.className = 'beno-cap'; c.textContent = text; put(c, before); };
+    cap('Lettering', sheet.firstElementChild);
+    cap('Page', rowOf(/"type":"pageTheme"/));
+    cap('Spelling', spellRow);
+    cap('Export', sheet.querySelector('.beno-preview-btn') ? sheet.querySelector('.beno-preview-btn').closest('.pm-row') : rowOf(/"type":"export"/));
     for (const b of sheet.querySelectorAll('.beno-row button')) {
       b.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -143,7 +146,6 @@
     addFindButton();
     const sheet = document.getElementById('pocket-menu-sheet');
     if (sheet) new MutationObserver(addRows).observe(sheet, { childList: true });
-    defaultSpelling();
     applyJustify();
   });
   window.benoEditing = { setPages, setSpelling, openFind, setJustify };

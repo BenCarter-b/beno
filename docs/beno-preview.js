@@ -211,12 +211,16 @@
     el.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
+    if (window.benoHealth) window.benoHealth.note('the preview');
     show(view || ls.get('beno-pv-view', 'print'));
   }
 
   function close() {
     if (!pv) return;
     pv.run++; // anything still laying out stops mattering
+    // hand the pages' memory back now, not whenever Safari gets round to it
+    try { pv.frame.onload = null; pv.frame.srcdoc = ''; } catch { /* fine */ }
+    if (window.benoHealth) window.benoHealth.note();
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
     pv.el.remove();
@@ -438,7 +442,9 @@
      a zoom made Safari rewrap the lines Paged.js had already set */
   .pagedjs_pages { display: flex; flex-wrap: wrap; align-items: flex-start; width: calc(var(--pagedjs-width) * 2); padding: 28px 0 40px; row-gap: 28px;
     transform-origin: top left; transform: scale(var(--bpv-z, 1)); margin: 0 0 var(--bpv-mb, 0px) var(--bpv-ml, 0px) !important; }
-  .pagedjs_page { margin: 0 !important; flex: none; background: ${paperName === 'white' ? '#ffffff' : '#fbf6ea'}; box-shadow: 0 3px 14px rgba(0, 0, 0, .45); }
+  /* only the pages near the screen are drawn: a whole novel's worth at
+     once is more than an iPad has memory for */
+  .pagedjs_page { content-visibility: auto; margin: 0 !important; flex: none; background: ${paperName === 'white' ? '#ffffff' : '#fbf6ea'}; box-shadow: 0 3px 14px rgba(0, 0, 0, .45); }
   .pagedjs_first_page { margin-left: var(--pagedjs-width) !important; }
   .pagedjs_left_page { background-image: linear-gradient(to left, rgba(0, 0, 0, .10), rgba(0, 0, 0, 0) 22px); }
   .pagedjs_right_page { background-image: linear-gradient(to right, rgba(0, 0, 0, .10), rgba(0, 0, 0, 0) 22px); }

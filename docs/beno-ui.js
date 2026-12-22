@@ -99,6 +99,7 @@
         '<div><span>Kept permanently</span><b>' + (persisted ? 'Yes' : standalone() ? 'Requested' : 'Only once BENO is on your Home Screen') + '</b></div>' +
         '<div class="' + (stale() && count ? 'beno-warn' : '') + '"><span>Last backup</span><b>' + esc(when(last)) + '</b></div>' +
         '<div><span>BENO version</span><b class="beno-ver">…</b></div>' +
+        (window.benoHealth ? window.benoHealth.rows() : '') +
       '</div>' +
       '<p class="beno-soft">A backup is one .zip with all your books. Save it to Files (or AirDrop it to your Mac). ' +
       'Unzipped, it’s a normal NEO Library folder that desktop NEO opens too.</p>' +

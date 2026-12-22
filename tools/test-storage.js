@@ -55,7 +55,7 @@ for (const f of ['beno-shim.js', 'pocket-bridge.js', 'beno-ui.js']) vm.runInCont
 
   // no leftover .tmp files from the swap
   const ls = await window.Capacitor.Plugins.Filesystem.readdir({ path: 'file:///NEO%20Library/' + book.id + '/chapters' });
-  assert.deepEqual(ls.files.map((f) => f.name), ['ch-1.html']); ok('no half-saved .tmp files left behind');
+  assert.deepEqual([...ls.files.map((f) => f.name)], ['ch-1.html']); ok('no half-saved .tmp files left behind');
 
   // json sidecars, notes, aux
   await neo.writeJSON(book.id, 'darlings', [{ text: 'a cut line' }]);

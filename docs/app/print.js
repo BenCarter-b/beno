@@ -67,7 +67,7 @@ function buildPrintHtml(d, o) {
     let afterBreak = false;
     return paras.map((p, i) => {
       if (p.sceneBreak) { afterBreak = true; return '<p class="brk">*&#8195;*&#8195;*</p>'; }
-      if (p.blank) return '<p class="blank">&#160;</p>';
+      if (p.blank) return p.stanza ? '<p class="blank poetry">&#160;</p>' : '<p class="blank">&#160;</p>';
       const inner = atFoot(p.html.replace(/^<p[^>]*>|<\/p>$/g, ''), p);
       if (p.litrpg) { afterBreak = false; return `<p class="${litrpgClass(paras, i)}">${inner || '&#8203;'}</p>`; }
       if (p.poetry) { afterBreak = false; return `<p class="poetry"${p.align ? ` style="text-align:${p.align}"` : ''}>${inner}</p>`; }
@@ -248,8 +248,7 @@ p.letter { text-indent: 0 !important; margin-left: 1.5em; margin-right: 1.5em; }
 p.script { text-indent: -1.5em !important; margin-left: 3em; margin-right: 1.5em; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 p.letter + p.letter, p.script + p.script { margin-top: 0.3em; }
 p:not(.letter) + p.letter, p:not(.script) + p.script { margin-top: 0.8em; }
-p.letter + p:not(.letter), p.script + p:not(.script) { margin-top: 0.8em; }
-${litrpgCss('p.litrpg', { size: '0.78em', side: '0.15in', pad: '0.12in', fill: '#ebebeb', line: '#9a9a9a', gap: '1.3em' })}
+p.letter + p:not(.letter), p.script + p:not(.script) { margin-top: 0.8em; }${benoKindsCss("", 1.5)}${litrpgCss('p.litrpg', { size: '0.78em', side: '0.15in', pad: '0.12in', fill: '#ebebeb', line: '#9a9a9a', gap: '1.3em' })}
 .backpage p.hy { text-indent: 0; margin-bottom: 0.7em; }
 .also p { text-align: center; font-style: italic; margin: 0 0 0.45em; }
 .note .reach-hd { margin-top: 1.4em; text-align: center; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.85em; }
@@ -585,7 +584,7 @@ function buildHtml(data, opts = {}) {
     let afterBreak = false; // a story's line of speech after *** keeps its indent
     return paras.map((p) => {
       if (p.sceneBreak) { afterBreak = initial; return '<p class="brk">***</p>'; }
-      if (p.blank) return '<p class="blank">&#160;</p>';
+      if (p.blank) return p.stanza ? '<p class="blank poetry">&#160;</p>' : '<p class="blank">&#160;</p>';
       if (p.litrpg) { afterBreak = false; return `<p class="${litrpgClass(paras, paras.indexOf(p))}">${p.html.replace(/^<p[^>]*>|<\/p>$/g, '') || '&#8203;'}</p>`; }
       if (p.poetry) { afterBreak = false; return p.html; }
       let html = p.html;
@@ -713,8 +712,7 @@ function buildHtml(data, opts = {}) {
 .chapter p.script { text-indent: -1.5em !important; margin-left: 3em; margin-right: 1.5em; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 .chapter p.letter + p.letter, .chapter p.script + p.script { margin-top: 0.3em; }
 .chapter p:not(.letter) + p.letter, .chapter p:not(.script) + p.script { margin-top: 0.8em; }
-.chapter p.letter + p:not(.letter), .chapter p.script + p:not(.script) { margin-top: 0.8em; }
-  ${litrpgCss('.chapter p.litrpg', { size: '0.8em', side: '1.5em', pad: '1em', fill: '#ececec', line: '#a0a0a0', gap: '1.1em' })}
+.chapter p.letter + p:not(.letter), .chapter p.script + p:not(.script) { margin-top: 0.8em; }${benoKindsCss(".chapter ", 2)}  ${litrpgCss('.chapter p.litrpg', { size: '0.8em', side: '1.5em', pad: '1em', fill: '#ececec', line: '#a0a0a0', gap: '1.1em' })}
   .chapter p:not(.poetry) + p.poetry, .chapter .hd + p.poetry { margin-top: 0.9em; }
   .chapter p.poetry + p:not(.poetry) { margin-top: 0.9em; }
   .chapter p.byline { text-align: center; margin: -24px 0 40px; letter-spacing: 3px; text-transform: uppercase; font-size: 10pt; color: #555; }
@@ -1172,16 +1170,16 @@ function docxEntriesOf(data) {
       }
       if (p.blank) body.push(docxP([], { style: 'BodyText' }));
       else if (p.sceneBreak) body.push(docxP([{ text: '***' }], { style: 'SceneBreak' }));
-      else if (p.poetry) body.push(docxP(paraRuns(p.html), { style: 'Poetry', align: p.align === 'center' || p.align === 'right' ? p.align : '' }));
+      else if (p.poetry) body.push(docxP(paraRuns(p.html), { style: 'Poetry', ...benoKindWord('poetry'), align: p.align === 'center' || p.align === 'right' ? p.align : benoKindWord('poetry').align || '' }));
       else if (p.letter || p.script) {
         const prev = ch.paras[i - 1];
         const next = ch.paras[i + 1];
         const same = (q) => q && !!q.letter === !!p.letter && !!q.script === !!p.script;
         body.push(docxP(paraRuns(p.html), {
           style: 'BodyTextNoIndent',
-          ind: p.letter ? '<w:ind w:left="720" w:right="720"/>' : '<w:ind w:left="1440" w:right="720" w:hanging="720"/>',
+          ...benoKindWord(p.letter ? 'letter' : 'script'),
           spaceBefore: same(prev) ? 60 : 200, spaceAfter: same(next) ? 0 : 200,
-          align: p.align === 'center' || p.align === 'right' ? p.align : p.script ? 'left' : ''
+          align: p.align === 'center' || p.align === 'right' ? p.align : benoKindWord(p.letter ? 'letter' : 'script').align || (p.script ? 'left' : '')
         }));
       }
       else if (p.align === 'center' || p.align === 'right') body.push(docxP(paraRuns(p.html), { style: 'BodyTextNoIndent', align: p.align }));
@@ -1309,7 +1307,7 @@ ${ch.subtitle ? `<p class="sub">${escXml(ch.subtitle)}</p>` : ''}${ch.byline ? `
     let first = true;
     const paras = ch.paras.map((p, i) => {
       if (p.sceneBreak) { first = true; return '<p class="brk">* * *</p>'; }
-      if (p.blank) return '<p class="blank">&#160;</p>';
+      if (p.blank) return p.stanza ? '<p class="blank poetry">&#160;</p>' : '<p class="blank">&#160;</p>';
       if (p.litrpg) return `<p class="${litrpgClass(ch.paras, i)}">${xhtmlRuns(p) || '&#8203;'}</p>`;
       const classes = [];
       if (p.poetry) classes.push('poetry');
@@ -1460,8 +1458,7 @@ p.letter { text-indent: 0 !important; margin-left: 1.5em; margin-right: 1.5em; }
 p.script { text-indent: -1.5em !important; margin-left: 3em; margin-right: 1.5em; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 p.letter + p.letter, p.script + p.script { margin-top: 0.3em; }
 p:not(.letter) + p.letter, p:not(.script) + p.script { margin-top: 0.8em; }
-p.letter + p:not(.letter), p.script + p:not(.script) { margin-top: 0.8em; }
-p.flush { text-indent: 0 !important; }
+p.letter + p:not(.letter), p.script + p:not(.script) { margin-top: 0.8em; }${benoKindsCss("", 1.75)}p.flush { text-indent: 0 !important; }
 p:not(.poetry) + p.poetry, h1 + p.poetry { margin-top: 0.9em; }
 p.poetry + p:not(.poetry) { margin-top: 0.9em; }
 p.byline { text-align: center; text-indent: 0; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; margin: -1em 0 2em; }

@@ -46,7 +46,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   console.log('Spelling');
   await page.waitForFunction(() => library.spellLanguage, null, { timeout: 15000 }).catch(() => {});
   check(await page.evaluate(() => library.spellLanguage) === 'en-GB', 'a library with no language chosen gets UK English');
-  check(await page.evaluate(async () => (await window.neo.readLibrary()).spellLanguage) === 'en-GB', '…and it is saved');
+  // (kept in memory until the writer changes something: nothing saves by itself at startup)
 
   await page.evaluate((i) => openBook(i), id);
   await page.waitForFunction(() => !document.getElementById('editor-view').hidden);
@@ -66,7 +66,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
   check(!!(await page.$('.beno-pages')), 'the ⋯ sheet has a Pages row');
   check(await page.evaluate(() => document.querySelector('.beno-spelling .on').dataset.spell) === 'en-GB', 'Spelling shows UK');
   const spellOnBtn = await page.$('#pocket-menu-sheet button[data-msg*="spellcheck"]');
-  await spellOnBtn.click();
+  if (!(await page.evaluate(() => spellOn))) await spellOnBtn.click(); // (on from the start)
   await page.waitForTimeout(300);
   await page.screenshot({ path: OUT + '/e2-menu.png' });
   if (!(await page.$('.beno-spelling'))) { await page.click('#pocket-more'); await page.waitForTimeout(200); }
