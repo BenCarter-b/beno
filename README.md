@@ -39,6 +39,10 @@ The **Darlings** tab keeps passages you've cut but can't bear to lose. On the iP
 
 Chapters are numbered for you: Chapter 1, Chapter 2… To call one something else, **tap its "Chapter 1" and type over it** (Return to finish). It then goes by that name, and the chapters after it count on without it. Clear a named chapter's heading altogether (or type "Chapter") and it's numbered again. A title after the number works as before: tap just right of the number.
 
+## Page breaks
+
+**⋯ → Page breaks → On** cuts the ordinary scrolling view into numbered pages down the screen, with a gap between them. (**Pages: One** or **Two** turns pages sideways, like a book.) It's only how the page is drawn: nothing is added to the writing. For the pages exactly as they'll print, use the Preview.
+
 ## Paragraph styles
 
 The **¶ button** in the bottom bar names the style of the paragraph you're in. Tap it to change that paragraph, or all the ones selected: **Prose** ⌘⌥0, **No indent** ⌘⌥1, **Poetry** ⌘⌥2, **Letter** ⌘⌥3, **Script** ⌘⌥4 (type the speaker as "MARA: Where were you?"), **Centred** ⌘⌥5.
@@ -95,6 +99,7 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `beno/beno-headings.js` | Chapter headings you can retype ("Chapter 1" → a name of your own, and back). |
 | `beno/beno-paragraphs.js` | Paragraph styles: the ¶ menu, how each style looks, and Return inside one. |
 | `beno/beno-spell.js` | Spellcheck on by itself, for every chapter on screen, leaving the word being typed alone. |
+| `beno/beno-breaks.js` | Page breaks in the scrolling view, drawn by a stylesheet and a layer over the page. |
 | `beno/beno-health.js` | Notes when BENO was closed by the iPad rather than by you. |
 | `beno/patches.js` | The listed edits to NEO's export code, applied by the build. |
 | `beno/beno-pages.js` | Pages while writing: NEO's Pages view laid out as a sideways row of pages that works in Safari. |
@@ -107,6 +112,7 @@ NEO Pocket's editor is web code that runs inside a native shell (Capacitor). BEN
 | `tools/test-editing.js` | Spelling (UK and US), Find & Replace and the Pages view, used in Chromium as a writer would. |
 | `tools/webkit/` | The same Pages checks in WebKit (Safari's engine, via WebKitGTK's WebDriver): `taps.py one` taps six words across pages in turn and types at each. |
 | `tools/test-formats.js` | Chapter headings, paragraph formats in the editor and every export, the note at the end and the drop cap. |
+| `tools/test-breaks.js` | Page breaks: no line in a gap, pages full, the writing untouched, typing keeps up. |
 | `tools/test-styles.js` | Styles carrying on, how they look and print, spellcheck, a dropped storage connection, the crash note. |
 | `tools/test-darlings.js` | Pasting and typing into Darlings, and Add to the book. |
 | `tools/test-page-ends.js` | Measures every line that ends a page mid-paragraph and flags any that come out short and stretched (`TRIM=6x9 LAYOUT=single`). |

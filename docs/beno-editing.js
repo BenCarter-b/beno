@@ -118,6 +118,9 @@
     const typewriter = rowOf(/"type":"typewriter"/) || spellRow;
     if (isBook && window.benoPages) {
       put(row('beno-row beno-pages', 'Pages', 'pages', [['off', 'Off'], ['one', 'One'], ['two', 'Two']], pagesMode()), typewriter);
+      const breaks = row('beno-row beno-breaks-row', 'Page breaks', 'breaks', [['off', 'Off'], ['on', 'On']], window.benoBreaks && window.benoBreaks.on() ? 'on' : 'off');
+      breaks.hidden = pagesMode() !== 'off'; // (One and Two are all pages already)
+      put(breaks, typewriter);
       put(row('beno-row beno-justify-row', 'Justify', 'justify', [['off', 'Off'], ['on', 'On']], justifyOn() ? 'on' : 'off'), typewriter);
     }
     spellRow.parentNode.insertBefore(row('beno-row beno-spelling', 'Dictionary', 'spell', SPELLING, spellingNow() || 'en-GB'), spellRow.nextSibling);
@@ -136,8 +139,11 @@
         if (b.dataset.pages) setPages(b.dataset.pages);
         if (b.dataset.spell) { await setSpelling(b.dataset.spell); applyJustify(); }
         if (b.dataset.justify) setJustify(b.dataset.justify === 'on');
-        const now = b.dataset.pages ? pagesMode() : b.dataset.justify ? (justifyOn() ? 'on' : 'off') : spellingNow();
-        for (const x of seg.children) x.classList.toggle('on', (x.dataset.pages || x.dataset.spell || x.dataset.justify) === now);
+        if (b.dataset.breaks && window.benoBreaks) window.benoBreaks.set(b.dataset.breaks === 'on');
+        const br = sheet.querySelector('.beno-breaks-row');
+        if (br) br.hidden = pagesMode() !== 'off';
+        const now = b.dataset.breaks ? b.dataset.breaks : b.dataset.pages ? pagesMode() : b.dataset.justify ? (justifyOn() ? 'on' : 'off') : spellingNow();
+        for (const x of seg.children) x.classList.toggle('on', (x.dataset.pages || x.dataset.spell || x.dataset.justify || x.dataset.breaks) === now);
       });
     }
   }

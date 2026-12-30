@@ -362,3 +362,16 @@ body.light #beno-para { color: #6a665e; border-color: #d5d0c6; }
   #bottombar #counters { gap: 8px; }
 }
 @media (min-width: 700px) { .shelf-grip { position: absolute; left: -22px; } .shelf { position: relative; } }
+
+/* ===================== Page breaks (beno-breaks.js) ===================== */
+.pm-row.beno-breaks-row[hidden] { display: none; }
+#beno-pgnums .beno-sheet { animation: none; }
+#beno-gaps { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+#beno-gaps div {
+  position: absolute; box-sizing: border-box;
+  background: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .12) 60%, rgba(0, 0, 0, .2)), var(--bg, #191919);
+}
+#beno-gaps span {
+  position: absolute; text-align: center; font: 12px var(--body-font, Georgia, serif); color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+body.night #beno-gaps div { border-top: 1px solid #2e2d2b; border-bottom: 1px solid #2e2d2b; }

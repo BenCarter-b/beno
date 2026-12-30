@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const fs = require('node:fs');
 
 const URL = 'http://localhost:8123/beno/';
-const OUT = process.argv[2] || '/home/claude/pvtest/shots';
+const OUT = process.argv[3] || '/tmp/beno-shots';
 fs.mkdirSync(OUT, { recursive: true });
 
 const SENT = [

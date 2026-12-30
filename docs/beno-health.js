@@ -23,6 +23,7 @@
       if (typeof book === 'undefined' || !book || document.getElementById('editor-view').hidden) return special || 'the bookshelf';
       bits.push(special || ('the ' + currentTab + ' tab'));
       if (!special && window.benoPages && window.benoPages.mode() !== 'off') bits.push('Pages view');
+      else if (!special && window.benoBreaks && window.benoBreaks.on()) bits.push('Page breaks');
       const w = document.getElementById('word-counter');
       if (w && /\d/.test(w.textContent)) bits.push(w.textContent.trim());
     } catch { /* still starting */ }
