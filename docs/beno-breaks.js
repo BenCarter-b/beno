@@ -45,6 +45,24 @@
   const ruleFor = (id) => `#chapters .chapter[data-id="${CSS.escape(id)}"]`;
 
   /* ------------------------ where the pages break ------------------------ */
+  // the top of each line of a paragraph, and the bottom of the last
+  const ruler = document.createRange();
+  function edgesOf(p, top, bottom, top0) {
+    ruler.selectNodeContents(p);
+    const rows = [];
+    for (const r of ruler.getClientRects()) {
+      if (!r.height) continue;
+      const row = rows[rows.length - 1];
+      // (a raised footnote mark or an italic word is still the same line)
+      if (row && r.top < (row.top + row.bottom) / 2) { row.top = Math.min(row.top, r.top); row.bottom = Math.max(row.bottom, r.bottom); }
+      else rows.push({ top: r.top, bottom: r.bottom });
+    }
+    const edge = [top];
+    for (let i = 1; i < rows.length; i++) edge.push(top + rows[i].top - rows[0].top);
+    edge.push(bottom);
+    return edge;
+  }
+
   // reads the chapter as it lies with no breaks in it
   function measure(sec, H) {
     const id = sec.dataset.id;
@@ -63,12 +81,15 @@
         const r = p.getBoundingClientRect();
         const top = r.top - top0;
         const bottom = r.bottom - top0;
-        const cs = getComputedStyle(p);
-        const lh = parseFloat(cs.lineHeight) || 24;
-        const lines = Math.max(1, Math.round(r.height / lh));
+        // Only a paragraph that meets a page's foot needs its lines looked at.
+        // Where they really are, never worked out from the line height:
+        // Safari sets lines a whole number of pixels apart (29, for a line
+        // height of 29.75), and over a long paragraph that's a line or two
+        const edge = bottom + shift > foot() ? edgesOf(p, top, bottom, top0) : [top, bottom];
+        const lines = edge.length - 1;
         // the paragraph with the drop cap (its ::before is taken), a box, a
         // picture: whole or not at all
-        const whole = lines < 2 || p.hasAttribute('data-first') || p.matches('.litrpg, .scene-break') || !!p.querySelector('img') || Math.abs(r.height - lines * lh) > lh * 0.4;
+        const whole = lines < 2 || p.hasAttribute('data-first') || p.matches('.litrpg, .scene-break') || !!p.querySelector('img');
         let margin = 0;
         const bands = [];
         let inside = 0; // room already made inside this paragraph
@@ -76,17 +97,17 @@
         for (let guard = 0; guard < 400 && bottom + shift + inside > foot(); guard++) {
           let n = from;
           if (!whole) {
-            while (n < lines && top + shift + inside + (n + 1) * lh <= foot()) n++;
+            while (n < lines && edge[n + 1] + shift + inside <= foot()) n++;
             if (n >= lines) break;
             if (lines - n === 1 && n - from > 2) n--; // no last line alone overleaf
             if (n - from === 1 && from === 0) n = 0; // nor a first line alone at the foot
           }
-          const y = top + shift + inside + n * lh; // where that line would be
+          const y = edge[n] + shift + inside; // where that line would be
           const atHead = y <= head() + 1 && page > 0;
           if (atHead || (n === 0 && i === 0)) break; // taller than a page: let it run
           page++;
           const room = head() - y;
-          if (n === 0) { margin += room; shift += room; } else { bands.push([n * lh + inside, room]); inside += room; }
+          if (n === 0) { margin += room; shift += room; } else { bands.push([edge[n] - top + inside, room, (edge[n + 1] - edge[n]) * 0.35]); inside += room; }
           from = n;
         }
         const at = `${sel} > .chapter-body > :nth-child(${i + 1})`;
@@ -94,7 +115,9 @@
         if (bands.length) {
           const tall = bands[bands.length - 1][0] + bands[bands.length - 1][1];
           const pts = ['0 0'];
-          for (const [y, h] of bands) pts.push(`0 ${(y + 1).toFixed(2)}px`, `100% ${(y + 1).toFixed(2)}px`, `100% ${(y + h - 0.5).toFixed(2)}px`, `0 ${(y + h - 0.5).toFixed(2)}px`);
+          // (the band starts a third of the way down the line it moves: a pixel too
+          // high and it would take the line above along with it)
+          for (const [y, h, d] of bands) pts.push(`0 ${(y + d).toFixed(2)}px`, `100% ${(y + d).toFixed(2)}px`, `100% ${(y + h - 0.5).toFixed(2)}px`, `0 ${(y + h - 0.5).toFixed(2)}px`);
           css += `${at}::before { content: ""; float: left; width: 100%; height: ${tall.toFixed(2)}px; margin: 0; padding: 0; text-indent: 0; pointer-events: none; shape-outside: polygon(${pts.join(', ')}); }`;
         }
         shift += inside;
@@ -107,7 +130,9 @@
   }
   const sigOf = (sec) => {
     const b = sec.querySelector(':scope > .chapter-body');
-    return b ? [b.offsetHeight, b.offsetWidth, b.children.length, b.offsetTop, b.hidden].join(' ') : '';
+    if (!b) return '';
+    const cs = getComputedStyle(b); // (another typeface or size can come to the same height)
+    return [cs.fontFamily, cs.fontSize, cs.textAlign, b.offsetHeight, b.offsetWidth, b.children.length, b.offsetTop, b.hidden].join(' ');
   };
 
   // which chapters have changed since they were last measured
@@ -131,8 +156,13 @@
       for (const [s] of fresh) known.get(s.dataset.id).sig = sigOf(s);
       if (sc.scrollTop !== at) sc.scrollTop = at;
     }
+    for (const s of secs) { const b = s.querySelector(':scope > .chapter-body'); if (b && !watched.has(b)) { watched.add(b); sizes.observe(b); } }
     paint(secs, H);
   }
+  // a chapter's own text growing or shrinking, whatever the cause: its sheet
+  // is held to whole pages, so the page around it may not change at all
+  const watched = new WeakSet();
+  const sizes = new ResizeObserver(() => { if (wanted()) soon(); });
   const holdOf = (css) => css.slice(css.lastIndexOf('#chapters'));
 
   /* ------------------------ the gaps and the numbers --------------------- */
@@ -205,7 +235,8 @@
       settle();
     }).observe(paper, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-first', 'data-id'] });
     new ResizeObserver(() => { if (wanted()) soon(); }).observe(paper);
-    new MutationObserver(() => { if (wanted() || sheet) soon(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (wanted() || sheet) soon(); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(() => { if (wanted()) soon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
     new MutationObserver(() => { if (wanted() || sheet) soon(); }).observe(ev, { attributes: true, attributeFilter: ['hidden'] });
     if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (live()) check(true); });
   });

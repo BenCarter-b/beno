@@ -21,7 +21,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     const b = await neo.createBook({ title: 'The Ink Stain', author: 'Ada Example' });
     const s = 'She let the kettle sing, because the singing filled the room and the room needed filling. ';
     let h = '';
-    for (let i = 0; i < 90; i++) h += i % 17 === 9 ? '<p class="scene-break">* * *</p>' : i % 13 === 5 ? '<p class="poetry"><i>The lamps went out along the quay</i></p><p class="poetry"><i>and no one came to ask.</i></p>' : i % 19 === 7 ? '<p class="script">MARA: ' + s.repeat(2) + '</p>' : '<p>' + s.repeat(1 + (i * 7) % 9) + '</p>';
+    for (let i = 0; i < 90; i++) h += i % 17 === 9 ? '<p class="scene-break">* * *</p>' : i % 13 === 5 ? '<p class="poetry"><i>The lamps went out along the quay</i></p><p class="poetry"><i>and no one came to ask.</i></p>' : i % 19 === 7 ? '<p class="script">MARA: ' + s.repeat(2) + '</p>' : '<p>' + s.repeat([1, 6, 24, 3, 40, 9, 16][i % 7]) + '</p>';
     await neo.writeChapter(b.id, 'ch-1', h);
     await neo.writeChapter(b.id, 'ch-2', '<p>' + s + '</p><p>' + s.repeat(90) + '</p><p>End.</p>'); // a paragraph pages long
     await neo.writeChapter(b.id, 'ch-3', '<p>Short.</p>');
@@ -48,7 +48,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     for (const g of gaps) {
       let last = 0;
       for (const p of document.querySelectorAll('.chapter-body > p')) { const b = p.getBoundingClientRect(); if (b.top > g.top || b.bottom < g.top - 900) continue; r.selectNodeContents(p); for (const x of r.getClientRects()) if (x.width && x.bottom < g.top) last = Math.max(last, x.bottom); }
-      if (g.top - last > 230) short++;
+      if (g.top - 90 - last > 90) short++; // three lines
     }
     return { gaps: gaps.length, lines, bad, short, nums: [...document.querySelectorAll('#beno-gaps span')].map((s) => s.textContent).join(',') };
   });
